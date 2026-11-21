@@ -1,0 +1,7 @@
+# Einheitliche LF-Zeilenenden im Repo (wichtig für Container-Dateien unter Windows)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.pdf binary

@@ -1,0 +1,59 @@
+# Anvil – Runbook
+
+Dieses Runbook sammelt verbindliche Regeln und Verhaltensweisen für die Entwicklung von Anvil. Es wird im Laufe der Zeit erweitert. Code, Bezeichner und Dateinamen sind englisch, Fließtext ist deutsch.
+
+Stand: 2026-11-21
+
+---
+
+## 1. Release-Dokumentation: ADR und Changes
+
+Für jeden Release werden zwei Dokumentationsdateien geführt:
+
+| Datei | Inhalt |
+|---|---|
+| `ADR_<version>.md` | **Architektonische** Entscheidungen und Änderungen (wie das System gebaut ist): Architekturmodell, Stack, Datenbankstruktur, Sicherheitsarchitektur, technische Grundentscheidungen. |
+| `Changes_<version>.md` | **Fachliche / sachliche** Entscheidungen und Änderungen (was das System tut): Geschäftsregeln, Feldfestlegungen, Abläufe, Fristen, Nummernformate, Validierung. |
+
+**Ablaufregel:**
+
+1. **Vor** Beginn der Arbeit an einem Release werden beide Dateien für diesen Release angelegt (`ADR_<version>.md` und `Changes_<version>.md`).
+2. **Während** der Entwicklung werden beide Dateien fortlaufend aktualisiert, sobald eine Entscheidung getroffen oder geändert wird. Keine Entscheidung bleibt undokumentiert.
+3. **Zum** Release sind beide Dateien der verbindliche Stand dieses Release.
+
+**Namensgebung:** `<version>` ist die semantische Version des Release im Format `MAJOR.MINOR.PATCH`, z. B. `ADR_0.0.1.md` und `Changes_0.0.1.md`. Pro Release je eine Datei; ältere Dateien bleiben unverändert erhalten und werden nie überschrieben, damit die Historie nachvollziehbar bleibt.
+
+**Abgrenzung im Zweifel:** Geht es darum, *wie* etwas technisch umgesetzt oder strukturiert ist, gehört es in die ADR. Geht es darum, *was* fachlich gilt (Regeln, Werte, Abläufe), gehört es in die Changes. Betrifft eine Änderung beides, wird sie in beiden Dateien notiert und gegenseitig referenziert.
+
+---
+
+## 2. Versionierung und Rollback
+
+- Versionierung und Rollback-Absicherung laufen über GitHub.
+- Schema-Änderungen an der Datenbank erfolgen ausschließlich über Doctrine Migrations (mit `down()`-Methoden), nie von Hand an der laufenden Datenbank.
+
+---
+
+## 3. Geheimnisse und Zugangsdaten
+
+- Zugangsdaten, Schlüssel und Passwörter kommen niemals ins Repository. Sie stehen in `.env.local`, die von Anfang an in `.gitignore` steht.
+- Das gilt besonders, weil das Repository öffentlich ist (Portfolio).
+
+---
+
+## 4. Datensicherung
+
+- GitHub sichert nur den Code, nicht die Daten.
+- Die Datenbank wird separat gesichert (`pg_dump`), die Ablage liegt außerhalb des Servers.
+- Die Aufbewahrungsdauer der Backups muss zu den Löschfristen aus den Datenschutzregeln passen (siehe `Changes_<version>.md`).
+
+---
+
+## 5. Demo-Betrieb
+
+- Anvil ist ein Demo-Projekt ohne echten Betreiber. In Formulare gehören keine echten personenbezogenen Daten.
+- Das Projekt wird sichtbar als Demo gekennzeichnet (README und Oberfläche).
+
+---
+
+*Dieses Runbook wird mit jeder neuen Regel ergänzt.*

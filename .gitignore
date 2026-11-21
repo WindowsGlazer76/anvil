@@ -1,0 +1,26 @@
+# Geheimnisse – niemals einchecken (ADR-008, Runbook §3)
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+
+# Symfony
+/public/bundles/
+/var/
+/vendor/
+
+# Backups (Runbook §4: Ablage außerhalb des Repos/Servers)
+*.sql
+*.dump
+
+# IDE / OS
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+
+# Lokale Claude-Code-Einstellungen
+/.claude/settings.local.json
+
+# Privates Briefing (enthält persönliche Angaben, nicht für das Repo)
+/claude/
