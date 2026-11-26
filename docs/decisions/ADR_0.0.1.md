@@ -20,6 +20,8 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-21
 
 **Entscheidung:** Symfony mit Twig-Templates, Doctrine ORM, PostgreSQL als Datenbank, ausgeliefert über NGINX mit PHP-FPM.
 
+**Versionen:** Symfony **7.4 LTS** (Bugfixes bis 11/2028, Sicherheitsupdates bis 11/2029), PHP **8.4**, PostgreSQL **17**. Symfony 8.1 wurde verworfen: keine Langzeitpflege, Wartungsende bereits 01/2027. Für ein Portfolio-Projekt, das länger verlinkt bleibt, ist die LTS-Version die stabilere Wahl. Composer ist per `extra.symfony.require: "7.4.*"` auf 7.4 festgelegt.
+
 **Konsequenzen:** NGINX liefert PHP nicht selbst aus, daher ist PHP-FPM zwingend. Die Datenbank wird fest auf PostgreSQL gelegt (nicht „SQL allgemein"), damit PostgreSQL-spezifische Mittel wie partielle Unique-Indizes nutzbar sind.
 
 ---

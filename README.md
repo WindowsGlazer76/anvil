@@ -6,7 +6,7 @@ Anvil ist ein Webservice für Reparatur- und Wartungsaufträge an Haushalts- und
 
 ## Stack
 
-Symfony · Twig · Doctrine ORM · PostgreSQL · NGINX + PHP-FPM · Docker Compose
+Symfony 7.4 LTS · PHP 8.4 · Twig · Doctrine ORM · PostgreSQL 17 · NGINX + PHP-FPM · Docker Compose
 
 ## Lokal starten
 

@@ -51,7 +51,7 @@
         ]
     },
     "symfony/console": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -63,7 +63,7 @@
         ]
     },
     "symfony/debug-bundle": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -88,7 +88,7 @@
         ]
     },
     "symfony/form": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -100,12 +100,12 @@
         ]
     },
     "symfony/framework-bundle": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "8.1",
-            "ref": "3eee55306efebbd99462341126bbd4cac7cd8ba7"
+            "version": "7.4",
+            "ref": "5ea2ed9cd29ca8fc2cb9bca9cb7b7e0a8d2be1dc"
         },
         "files": [
             "config/packages/cache.yaml",
@@ -116,8 +116,7 @@
             "public/index.php",
             "src/Controller/.gitignore",
             "src/Kernel.php",
-            ".editorconfig",
-            "AGENTS.md"
+            ".editorconfig"
         ]
     },
     "symfony/maker-bundle": {
@@ -142,7 +141,7 @@
         ]
     },
     "symfony/property-info": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -154,7 +153,7 @@
         ]
     },
     "symfony/routing": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -167,7 +166,7 @@
         ]
     },
     "symfony/security-bundle": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -180,7 +179,7 @@
         ]
     },
     "symfony/translation": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -193,7 +192,7 @@
         ]
     },
     "symfony/twig-bundle": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -206,7 +205,7 @@
         ]
     },
     "symfony/validator": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
@@ -218,12 +217,12 @@
         ]
     },
     "symfony/web-profiler-bundle": {
-        "version": "8.1",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
             "branch": "main",
-            "version": "8.1",
-            "ref": "6bdd46f712bbed33a27130b6e055391cb1ab73d9"
+            "version": "7.3",
+            "ref": "a363460c1b0b4a4d0242f2ce1a843ca0f6ac9026"
         },
         "files": [
             "config/packages/web_profiler.yaml",
