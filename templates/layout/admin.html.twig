@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block body_class %}area-admin{% endblock %}
+{% block brand_href %}{{ path('admin_home') }}{% endblock %}
+
+{% block menu %}
+    {% set route = app.current_route ?? '' %}
+    <a class="menubar__link {{ route == 'admin_home' ? 'is-active' }}" href="{{ path('admin_home') }}">{{ 'admin.nav.home'|trans }}</a>
+    <a class="menubar__link {{ route starts with 'admin_request' ? 'is-active' }}" href="{{ path('admin_requests') }}">{{ 'admin.nav.requests'|trans }}</a>
+    <a class="menubar__link {{ route starts with 'admin_order' ? 'is-active' }}" href="{{ path('admin_orders') }}">{{ 'admin.nav.orders'|trans }}</a>
+    <a class="menubar__link {{ route starts with 'admin_completion' ? 'is-active' }}" href="{{ path('admin_completions') }}">{{ 'admin.nav.completions'|trans }}</a>
+    <a class="menubar__link {{ route starts with 'admin_customer' ? 'is-active' }}" href="{{ path('admin_customers') }}">{{ 'admin.nav.customers'|trans }}</a>
+    <form class="menubar__logout" method="post" action="{{ path('admin_logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+        <button type="submit" class="menubar__link menubar__link--button">{{ 'admin.nav.logout'|trans }}</button>
+    </form>
+{% endblock %}

@@ -18,12 +18,43 @@ docker compose up -d --build
 
 Danach läuft die Anwendung unter <http://localhost:8080>.
 
-Composer- und Symfony-Befehle laufen im Container:
+Beim ersten Start Abhängigkeiten installieren und die Datenbank anlegen:
 
 ```bash
 docker compose exec php composer install
-docker compose exec php bin/console about
+docker compose exec php bin/console doctrine:migrations:migrate --no-interaction
 ```
+
+### Zugang zum Firmenbereich
+
+Der Firmenbereich liegt unter <http://localhost:8080/admin> (Benutzer `admin`). Das Passwort wird nie eingecheckt. So richtest du es lokal ein:
+
+```bash
+docker compose exec php bin/console security:hash-password
+```
+
+Den ausgegebenen Hash in eine Datei `.env.local` im Projektordner schreiben, **in einfachen Anführungszeichen**, weil der Hash `$`-Zeichen enthält:
+
+```dotenv
+ADMIN_PASSWORD_HASH='$2y$13$...'
+```
+
+Ohne diesen Eintrag kann sich niemand anmelden.
+
+### Tests
+
+```bash
+docker compose exec php bin/console --env=test doctrine:database:create --if-not-exists
+docker compose exec php bin/console --env=test doctrine:migrations:migrate --no-interaction
+docker compose exec php bin/phpunit
+```
+
+## Funktionen
+
+- **Kundenbereich** (`/fix`, `/kontakt`): Reparatur- oder Wartungsantrag stellen, ohne Konto. Dazu Kontaktformular und Rechtstexte.
+- **Firmenbereich** (`/admin`): Überblick mit Kennzahlen, Anträge, Aufträge, Auftragsabschlüsse und Kundendaten mit Filtern. Aus Anträgen werden Aufträge, aus Aufträgen Abschlüsse, jeweils mit Storno.
+- Fortlaufende, tagesbezogene Nummern wie `AN-R-202611260001`, atomar vergeben.
+- Statusübergänge mit Zeilensperren und partiellen Unique-Indizes abgesichert.
 
 ## Dokumentation
 

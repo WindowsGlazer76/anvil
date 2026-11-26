@@ -2,7 +2,7 @@
 
 Architecture Decision Record für den Release **Anvil 0.0.1**. Hält fest, *wie* das System gebaut ist. Fachliche Entscheidungen stehen in `Changes_0.0.1.md`. Diese Datei wird während der Entwicklung von 0.0.1 fortlaufend aktualisiert und zum Release eingefroren.
 
-Status aller Einträge: **Angenommen** · Stand: 2026-11-21
+Status aller Einträge: **Angenommen** · Stand: 2026-11-26
 
 ---
 
@@ -45,6 +45,13 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-21
 - Zeitstempel werden in UTC (`TIMESTAMPTZ`) gespeichert und erst in Twig als `DD.MM.JJJJ-hh:mm:ss` formatiert.
 - Statt zweier Booleans (Storno / Abgeschlossen) trägt jede Fachtabelle ein Feld `status`.
 
+**Umsetzung (Migration `Version20261126212734`):**
+- Typ, Status und Quelle sind PHP-Enums, gespeichert als Text (`REPAIR`, `OPEN`, `WEB` …). Zusätzliche CHECK-Constraints lassen nur gültige Werte zu, ebenso nicht-negative Preise und Zählerwerte von 1 bis 9999. Die CHECK-Constraints sind in der Migration von Hand ergänzt, Doctrine verfolgt sie nicht.
+- Abweichung von der ersten Fassung: Nur `service_request` hat eine Spalte `type`. `service_order` speichert keinen eigenen Typ, er ergibt sich aus dem verknüpften Antrag. So können Antrag und Auftrag nie unterschiedliche Typen haben (keine kopierten Antragsdaten, siehe oben).
+- „Höchstens ein nicht stornierter Auftrag pro Antrag“ und „höchstens ein nicht stornierter Abschluss pro Auftrag“ (Changes §9) sind partielle Unique-Indizes. Ihre `WHERE`-Bedingung steht im Mapping genau so, wie PostgreSQL sie normalisiert (`((status)::text <> 'CANCELLED'::text)`), sonst meldet Doctrine bei jedem Schemavergleich eine Abweichung.
+- `contact_form.ip_address` ist `VARCHAR(45)` (IPv6), `contact_form.source` unterscheidet `WEB` und `MANUAL`.
+- Löscht man ein Kontaktformular, wird der zugehörige Antrag mitgelöscht (`ON DELETE CASCADE`). Anträge mit Aufträgen lassen sich nicht löschen (Fremdschlüssel ohne Cascade). Das passt zu den Löschregeln in Changes §11.
+
 **Konsequenzen:** Der Auftragsabschluss kann per Fremdschlüssel sauber auf genau eine Auftragstabelle zeigen (ginge mit getrennten Reparatur-/Wartungstabellen nicht). Rund die Hälfte an doppeltem Code entfällt. Ein `status`-Feld schließt widersprüchliche Zustände aus, die zwei Booleans erlaubt hätten.
 
 ---
@@ -55,6 +62,11 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-21
 
 **Entscheidung:** Eine Tabelle `number_counter` (`prefix`, `counter_date`, `current_value`) wird per `INSERT … ON CONFLICT … DO UPDATE … RETURNING` in derselben Transaktion wie der Datensatz hochgezählt.
 
+**Umsetzung (`App\Numbering\NumberGenerator`):**
+- Das Datum der Nummer und der Tageswechsel des Zählers richten sich nach `Europe/Berlin` (Parameter `app.business_timezone`), nicht nach UTC.
+- Der Generator verweigert den Aufruf außerhalb einer Transaktion.
+- Überlauf: Das Upsert erhöht nur, solange der Wert unter 9999 liegt (`DO UPDATE … WHERE current_value < 9999`). Kommt keine Zeile zurück, wirft der Generator `NumberRangeExhaustedException`. Der CHECK-Constraint aus ADR-004 sichert das zusätzlich ab.
+
 **Konsequenzen:** Keine Doppelvergaben, bei Fehlern rollt der Zähler mit zurück. Der Zähler startet pro Präfix und Tag bei 0001.
 
 ---
@@ -64,8 +76,11 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-21
 **Kontext:** Der Firmenbereich enthält personenbezogene Kundendaten. Verschleierte oder „verschlüsselte" URLs sind kein Zugriffsschutz, weil URLs in Logs, Verläufen und Screenshots landen.
 
 **Entscheidung:**
-- Symfony-Security-Firewall auf dem Präfix `/admin`, ein Benutzer mit gehashtem Passwort in der Konfiguration (keine Benutzertabelle nötig).
-- Zusätzlich IP-Freigabe (`allow`/`deny`) für `/admin` in NGINX. Bei wechselnden IPs ein VPN mit fester IP.
+- Symfony-Security-Firewall auf dem Präfix `/admin`, ein In-Memory-Benutzer `admin` (keine Benutzertabelle nötig).
+- Der Passwort-Hash steht **nicht** in der Konfiguration, sondern in der Umgebungsvariable `ADMIN_PASSWORD_HASH` in `.env.local`. Im öffentlichen Repo wäre ein Hash offline per Brute-Force angreifbar. Ist die Variable leer, kann sich niemand anmelden.
+- Login per Formular mit CSRF-Token, Login-Throttling (5 Versuche je 15 Minuten), Logout nur per POST mit CSRF-Token.
+- Es gibt keinen öffentlichen Demo-Login. Für Vorführungen zeigt der Entwickler den Firmenbereich selbst.
+- Zusätzlich IP-Freigabe (`allow`/`deny`) für `/admin` in NGINX, nur im echten Betrieb (in `docker/nginx/default.conf` vorbereitet, auskommentiert). Bei wechselnden IPs ein VPN mit fester IP.
 - Die Firmen-URLs dürfen normal und lesbar sein.
 
 **Konsequenzen:** Echter Schutz statt Verstecken. Der Kundenbereich bleibt öffentlich.
@@ -75,6 +90,8 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-21
 ## ADR-007 – Schutz der öffentlichen Formulare
 
 **Entscheidung:** Für die Kundenformulare: Symfony Rate Limiter, Honeypot-Feld, optional ein datenschutzfreundliches Captcha (kein Google reCAPTCHA), CSRF-Schutz (bei Symfony-Formularen aktiv), serverseitige Validierung.
+
+**Umsetzung:** Rate Limiter `public_form` (Sliding Window, 5 Einsendungen je IP in 15 Minuten, im Testmodus aus). Das Honeypot-Feld `website` ist per CSS aus dem sichtbaren Bereich geschoben, nicht `type="hidden"`, damit einfache Bots es ausfüllen. Ein Captcha ist noch nicht eingebaut (siehe offene Punkte in `Changes_0.0.1.md`).
 
 **Konsequenzen:** Grundschutz gegen Spam und Massen-Einsendungen, ohne zusätzliche Datenschutzprobleme durch Drittanbieter.
 
@@ -89,6 +106,8 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-21
 - Twig-Autoescaping (XSS) und Doctrine-Prepared-Statements (SQL-Injection) als Standard.
 
 **Konsequenzen:** Ohne Trusted Proxies wäre die gespeicherte IP falsch oder fälschbar. Da das Repo öffentlich ist, dürfen keine Geheimnisse eingecheckt werden.
+
+**Präzisierung (Umsetzung):** In der aktuellen Aufstellung spricht NGINX per FastCGI direkt mit PHP-FPM und übergibt die Client-IP als `REMOTE_ADDR`. Symfony ist damit nicht „hinter einem Proxy“, Trusted Proxies sind noch nicht nötig. Sie werden erst konfiguriert, wenn ein weiterer Reverse Proxy (z. B. ein Load Balancer) vor NGINX kommt, und dann nur für dessen Adresse. Eine pauschale Freigabe würde `X-Forwarded-For` fälschbar machen. Lokal unter Docker Desktop erscheint die IP des Docker-Gateways.
 
 ---
 
@@ -129,14 +148,40 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-21
 
 ---
 
+## ADR-013 – Statusübergänge in einem Workflow-Service mit Zeilensperren
+
+**Kontext:** Jede Aktion (Auftrag erstellen, Abschluss, Storno) ändert zwei Datensätze und muss die erlaubten Übergänge aus Changes §9 einhalten, auch wenn zwei Personen gleichzeitig klicken.
+
+**Entscheidung:**
+- Alle Übergänge liegen in `App\Workflow\ServiceWorkflow`, Controller rufen nur diesen Service auf.
+- Jede Aktion läuft in einer Transaktion. Die beteiligten Datensätze werden zuerst gesperrt und neu gelesen (`SELECT … FOR UPDATE`), erst dann wird der Status geprüft.
+- Unerlaubte Übergänge werfen `InvalidTransitionException`. Ihre Meldung ist ein Übersetzungsschlüssel, den der Controller als Hinweis anzeigt.
+- Eigene Transaktionsklammer statt `EntityManager::wrapInTransaction()`, weil Letzteres den EntityManager bei jeder Exception schließt. Alle Prüfungen laufen, bevor etwas geändert wird.
+
+**Konsequenzen:** Geschäftsregeln stehen an einer Stelle und sind ohne HTTP testbar. Die partiellen Unique-Indizes (ADR-004) bleiben als letzte Absicherung.
+
+---
+
+## ADR-014 – Oberfläche: eigenes CSS ohne Build-Schritt
+
+**Entscheidung:**
+- Ein eigenes Stylesheet (`assets/styles/app.css`), ausgeliefert über Symfony AssetMapper. Kein CSS-Framework, kein Node, kein Build-Schritt.
+- Kein Inline-JavaScript. Die einzige Interaktion (Rückfrage vor einem Storno) hängt `assets/app.js` über `data-confirm` an Formulare, damit eine spätere CSP (ADR-008) ohne `unsafe-inline` auskommt.
+- Ein gemeinsames Formular-Theme (`templates/form/theme.html.twig`) und kleine Twig-Bausteine unter `templates/components/`.
+- Mobil: Die Menüleiste lässt sich horizontal wischen, Tabellen werden unter 720 px zu Karten.
+- Zeitstempel werden über die Twig-Konfiguration in `Europe/Berlin` und im Format `d.m.Y-H:i:s` angezeigt, Beträge mit deutschem Zahlenformat.
+
+**Konsequenzen:** Wenig Abhängigkeiten, schneller Start, das CSS zeigt eigenes Können. Bei wachsendem Umfang wäre ein Framework später nachrüstbar.
+
+---
+
 ## Offene architektonische Punkte
 
 - Inhalt und genaues Layout der PDF-Dokumente (Auftrag, Auftragsabschluss) sind noch nicht festgelegt.
-- **PDF-Erzeugung:** Bibliothek bzw. Dienst noch offen (z. B. Dompdf, Gotenberg). Außerdem offen, wie der Download technisch läuft: Ein Datei-Download direkt als Antwort auf den POST verträgt sich schlecht mit Post/Redirect/Get. Vorschlag: nach dem POST auf die Detailseite weiterleiten und das PDF dort per GET-Link (jederzeit erneut) anbieten.
-- **Admin-Passwort-Hash (ADR-006):** Liegt der Hash „in der Konfiguration“ im öffentlichen Repo, ist er offline per Brute-Force angreifbar. Vorschlag: Hash als Umgebungsvariable in `.env.local` (vgl. ADR-008 und Runbook §3), in der Konfiguration nur der Verweis darauf.
-- **IP-Freigabe vs. Vorführbarkeit (ADR-003 / ADR-006):** Die NGINX-IP-Sperre für `/admin` verhindert, dass Dritte (z. B. Recruiter) den Firmenbereich ansehen können. Zu entscheiden: IP-Sperre nur im echten Betrieb, und für die Demo ein eigener Modus (z. B. öffentlich genannter Demo-Login, regelmäßiger Daten-Reset)?
-- **Zeitzone:** Gespeichert wird in UTC (ADR-004). Offen ist die Anzeigezeitzone (vermutlich `Europe/Berlin`) und in welcher Zeitzone das Datum `JJJJMMDD` für die Nummern (ADR-005) und der Tageswechsel des Zählers bestimmt wird. Bei UTC bekäme z. B. ein Antrag um 00:30 Uhr deutscher Zeit das Datum des Vortags. Siehe auch `Changes_0.0.1.md`.
+- **PDF-Erzeugung:** Bibliothek bzw. Dienst noch offen (z. B. Dompdf, Gotenberg). Noch nicht umgesetzt: Nach „Auftrag erstellen“ bzw. „Auftragsabschluss“ leitet die Anwendung derzeit auf die Detailseite weiter. Vorschlag: Das PDF dort per GET-Link anbieten, jederzeit erneut abrufbar (Post/Redirect/Get bleibt erhalten).
 - **Scheduler für den Cleanup-Command:** Docker Compose (ADR-003) enthält keinen Dienst, der `app:cleanup-expired-data` täglich ausführt. Zu entscheiden: eigener Cron-Container, Cron im `php`-Container oder Symfony Scheduler mit Messenger-Worker.
 - **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).
 - **Backup-Aufbewahrung (ADR-012):** Eine konkrete Aufbewahrungsdauer für `pg_dump`-Backups fehlt noch. Gelöschte Daten (30-Tage-Frist, IP nach 7 Tagen) bleiben sonst in Backups erhalten. Dauer, Rotation und Ablageort festlegen.
-- **Zählerüberlauf (ADR-005):** Verhalten bei mehr als 9999 Nummern pro Präfix und Tag ist nicht festgelegt. Mindestens ein definierter Fehler statt einer fünfstelligen Nummer.
+- **Cleanup-Command:** `app:cleanup-expired-data` (Changes §11) ist noch nicht umgesetzt.
+
+**Erledigt am 2026-11-26:** Admin-Passwort-Hash (jetzt ADR-006), IP-Freigabe vs. Vorführbarkeit (ADR-006: kein öffentlicher Demo-Login, IP-Sperre nur im echten Betrieb), Zeitzone (ADR-005, ADR-014: `Europe/Berlin`), Zählerüberlauf (ADR-005).

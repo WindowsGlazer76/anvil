@@ -1,0 +1,14 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block headline %}{{ (type.translationKey ~ '_headline')|trans }}{% endblock %}
+{% block subline %}<p class="page__subline">{{ (type.translationKey ~ '_subline')|trans }}</p>{% endblock %}
+
+{% block body %}
+    <p class="back-link"><a href="{{ path('fix') }}">← {{ 'fix.back'|trans }}</a></p>
+
+    {% include 'fix/_request_form.html.twig' with {form: form, type: type, submit_label: 'request.submit'} %}
+
+    <p class="privacy-note">
+        {{ 'form.privacy_note'|trans({'%privacy_url%': path('legal_privacy')})|raw }}
+    </p>
+{% endblock %}

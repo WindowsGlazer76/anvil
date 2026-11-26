@@ -1,0 +1,57 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block title %}{{ request.number }}{% endblock %}
+{% block headline %}{{ request.type.translationKey|trans }} <span class="number">{{ request.number }}</span>{% endblock %}
+{% block subline %}
+    <p class="page__subline">
+        {% include 'components/_status_badge.html.twig' with {status: request.status} %}
+        · {{ 'list.created_at'|trans }} {{ request.createdAt|date }}
+        · {{ ('source.' ~ request.contactForm.source.value|lower)|trans }}
+    </p>
+{% endblock %}
+
+{% block header_actions %}
+    {% if request.open %}
+        <div class="header-actions">
+            <a class="button button--primary" href="{{ path('admin_request_create_order', {number: request.number}) }}">{{ 'action.create_order'|trans }}</a>
+            {% include 'components/_cancel_form.html.twig' with {
+                action: path('admin_request_cancel', {number: request.number}),
+                number: request.number,
+                confirm: 'confirm.cancel_request',
+            } %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <p class="back-link"><a href="{{ path('admin_requests') }}">← {{ 'admin.requests.back'|trans }}</a></p>
+
+    <div class="detail-grid">
+        <section class="card">
+            <h2 class="card__title">{{ (request.type.translationKey ~ '_details')|trans }}</h2>
+            <dl class="details">
+                <dt>{{ 'request.device'|trans }}</dt><dd>{{ request.device }}</dd>
+                <dt>{{ 'request.description'|trans }}</dt><dd class="prewrap">{{ request.description }}</dd>
+            </dl>
+        </section>
+
+        {% include 'components/_contact_details.html.twig' with {contactForm: request.contactForm, show_link: true} %}
+    </div>
+
+    <section class="card">
+        <h2 class="card__title">{{ 'admin.requests.orders'|trans }}</h2>
+        {% if request.orders is empty %}
+            <p class="muted">{{ 'admin.requests.no_orders'|trans }}</p>
+        {% else %}
+            <ul class="related">
+                {% for order in request.orders %}
+                    <li>
+                        <a class="number" href="{{ path('admin_order_show', {number: order.number}) }}">{{ order.number }}</a>
+                        {% include 'components/_status_badge.html.twig' with {status: order.status} %}
+                        <span class="muted">{{ order.createdAt|date }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

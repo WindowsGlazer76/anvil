@@ -1,0 +1,47 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% set order = completion.serviceOrder %}
+
+{% block title %}{{ completion.number }}{% endblock %}
+{% block headline %}{{ 'admin.completions.single'|trans }} <span class="number">{{ completion.number }}</span>{% endblock %}
+{% block subline %}
+    <p class="page__subline">
+        {% include 'components/_status_badge.html.twig' with {status: completion.status} %}
+        · {{ 'list.created_at'|trans }} {{ completion.createdAt|date }}
+    </p>
+{% endblock %}
+
+{% block header_actions %}
+    {% if completion.active %}
+        <div class="header-actions">
+            {% include 'components/_cancel_form.html.twig' with {
+                action: path('admin_completion_cancel', {number: completion.number}),
+                number: completion.number,
+                confirm: 'confirm.cancel_completion',
+            } %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <p class="back-link"><a href="{{ path('admin_completions') }}">← {{ 'admin.completions.back'|trans }}</a></p>
+
+    <div class="detail-grid">
+        <section class="card">
+            <h2 class="card__title">{{ 'admin.completions.details'|trans }}</h2>
+            <dl class="details">
+                <dt>{{ 'admin.completions.order'|trans }}</dt>
+                <dd><a class="number" href="{{ path('admin_order_show', {number: order.number}) }}">{{ order.number }}</a></dd>
+                <dt>{{ 'admin.orders.request'|trans }}</dt>
+                <dd><a class="number" href="{{ path('admin_request_show', {number: order.serviceRequest.number}) }}">{{ order.serviceRequest.number }}</a></dd>
+                <dt>{{ 'request.device'|trans }}</dt><dd>{{ order.serviceRequest.device }}</dd>
+                <dt>{{ 'order.estimated_price'|trans }}</dt><dd>{{ order.estimatedPrice|number_format }} €</dd>
+                <dt>{{ 'completion.final_price'|trans }}</dt><dd><strong>{{ completion.finalPrice|number_format }} €</strong></dd>
+                <dt>{{ 'completion.return_tracking_number'|trans }}</dt><dd>{{ completion.returnTrackingNumber }}</dd>
+                <dt>{{ 'completion.return_label_invoice_number'|trans }}</dt><dd>{{ completion.returnLabelInvoiceNumber }}</dd>
+            </dl>
+        </section>
+
+        {% include 'components/_contact_details.html.twig' with {contactForm: order.serviceRequest.contactForm, show_link: true} %}
+    </div>
+{% endblock %}

@@ -1,0 +1,247 @@
+# German UI texts (ADR-011: English keys, German values).
+
+nav:
+    label: Hauptmenü
+    legal: Rechtliches
+    fix: Fix!
+    contact: Kontakt
+    imprint: Impressum
+    privacy: Datenschutz
+    terms: AGB
+
+demo:
+    banner: 'Demo-Projekt ohne echten Betreiber: Bitte keine echten personenbezogenen Daten eingeben.'
+
+filter:
+    label: Filter
+    all: Alle
+    open: Offen
+    done: Abgeschlossen
+    cancelled: Storno
+
+status:
+    request:
+        open: Offen
+        converted: Abgeschlossen
+        cancelled: Storniert
+    order:
+        open: Offen
+        completed: Abgeschlossen
+        cancelled: Storniert
+    completion:
+        completed: Abgeschlossen
+        cancelled: Storniert
+
+request_type:
+    repair: Reparaturantrag
+    maintenance: Wartungsantrag
+    repair_details: Gerät und Defekt
+    maintenance_details: Gerät und Wartung
+    repair_headline: Reparatur beantragen
+    repair_subline: 'Beschreiben Sie kurz, was nicht funktioniert. Wir melden uns mit einem Kostenvoranschlag.'
+    maintenance_headline: Wartung beantragen
+    maintenance_subline: 'Sagen Sie uns, welches Gerät gewartet werden soll. Wir melden uns mit einem Kostenvoranschlag.'
+
+order_type:
+    repair: Reparaturauftrag
+    maintenance: Wartungsauftrag
+
+source:
+    web: Über die Website
+    manual: Manuell erfasst
+
+action:
+    cancel: Stornieren
+    create: Erstellen
+    create_order: Auftrag erstellen
+    complete_order: Auftragsabschluss
+    back: Zurück
+    confirm: Bestätigen
+
+confirm:
+    cancel_request: 'Antrag %number% wirklich stornieren?'
+    cancel_order: 'Auftrag %number% wirklich stornieren? Der zugehörige Antrag wird wieder offen.'
+    cancel_completion: 'Auftragsabschluss %number% wirklich stornieren? Der zugehörige Auftrag wird wieder offen.'
+
+contact:
+    section_title: Ihre Kontaktdaten
+    details_title: Kontaktdaten
+    name: Name
+    address: Adresse
+    first_name: Vorname
+    last_name: Nachname
+    street: Straße und Hausnummer
+    postal_code: PLZ
+    city: Ort
+    country: Land
+    mobile_phone: Mobilnummer
+    private_phone: Telefon privat (optional)
+    private_phone_short: Telefon privat
+    email: E-Mail
+    message: Nachricht
+    message_optional: Zusätzliche Nachricht (optional)
+
+request:
+    device: Gerät
+    device_placeholder: 'z. B. Kaffeevollautomat, Laptop, Fernseher'
+    description: Beschreibung
+    description_repair: Defektbeschreibung
+    description_maintenance: Wartungsbeschreibung
+    submit: Antrag absenden
+
+order:
+    estimated_price: Voraussichtlicher Preis
+    inbound_tracking_number: Sendungsnummer (Einsendelabel)
+    inbound_label_invoice_number: Rechnungsnummer (Einsendelabel)
+    terms_version: AGB-Version
+
+completion:
+    final_price: Endpreis
+    return_tracking_number: Sendungsnummer (Rücksendelabel)
+    return_label_invoice_number: Rechnungsnummer (Rücksendelabel)
+
+honeypot:
+    label: Bitte dieses Feld leer lassen
+
+form:
+    rate_limited: 'Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in einigen Minuten erneut.'
+    number_range_exhausted: 'Heute können keine weiteren Vorgänge angelegt werden. Bitte versuchen Sie es morgen erneut.'
+    required_hint: '* Pflichtfeld'
+    privacy_note: 'Informationen zur Verarbeitung Ihrer Daten finden Sie in der <a href="%privacy_url%">Datenschutzerklärung</a>.'
+
+fix:
+    headline: Was dürfen wir für Sie tun?
+    subline: 'Reparatur oder Wartung für Haushalts- und Unterhaltungselektronik, ganz ohne Kundenkonto.'
+    back: Zurück zur Auswahl
+    repair:
+        title: Reparatur
+        text: 'Ihr Gerät funktioniert nicht mehr richtig? Schildern Sie uns den Defekt.'
+        cta: Reparatur beantragen
+    maintenance:
+        title: Wartung
+        text: 'Reinigung, Entkalkung, Inspektion: damit Ihr Gerät lange hält.'
+        cta: Wartung beantragen
+    steps:
+        one:
+            title: '1. Antrag stellen.'
+            text: 'Gerät beschreiben und Kontaktdaten angeben.'
+        two:
+            title: '2. Kostenvoranschlag erhalten.'
+            text: 'Wir melden uns mit Preis und Versandlabel.'
+        three:
+            title: '3. Gerät einsenden.'
+            text: 'Nach der Arbeit schicken wir es Ihnen zurück.'
+
+confirmation:
+    headline: Vielen Dank!
+    request_text: 'Ihr Antrag ist bei uns eingegangen. Wir melden uns in Kürze bei Ihnen.'
+    contact_text: 'Ihre Nachricht ist bei uns eingegangen. Wir melden uns in Kürze bei Ihnen.'
+    request_number: Antragsnummer
+    contact_number: Kontaktformularnummer
+    keep_number: 'Bitte geben Sie diese Nummer bei Rückfragen an.'
+    back: Zur Startseite
+
+contact_page:
+    headline: Schreiben Sie uns
+    subline: 'Fragen, Anregungen oder ein besonderes Anliegen? Wir sind für Sie da.'
+    submit: Nachricht senden
+    banner_title: 'Oder schreiben / rufen Sie uns an:'
+    banner_phone: 'WhatsApp / mobil:'
+    banner_email: 'E-Mail:'
+
+legal:
+    placeholder: 'Platzhalter: Der Inhalt wird vom späteren Betreiber bereitgestellt.'
+    imprint:
+        headline: Impressum
+        provider: Angaben gemäß § 5 DDG
+        contact: Kontakt
+        register: Registereintrag und Umsatzsteuer
+    privacy:
+        headline: Datenschutzerklärung
+        retention: Speicherdauer
+        retention_ip: 'IP-Adressen werden nach 7 Tagen gelöscht.'
+        retention_open: 'Unbearbeitete Anträge werden nach 30 Tagen samt Kontaktdaten gelöscht.'
+        retention_contact: 'Kontaktanfragen ohne Antrag werden nach 30 Tagen gelöscht.'
+    terms:
+        headline: Allgemeine Geschäftsbedingungen
+        version: 'Gültig ab %version%'
+
+customers:
+    filter:
+        alle: Alle
+        ohne-kontext: Ohne Kontext
+        mit-kontext: Mit Kontext
+
+list:
+    empty: Keine Einträge vorhanden.
+    number: Nummer
+    type: Art
+    created_at: Erstellt
+    status: Status
+
+flash:
+    request_created: 'Antrag %number% wurde angelegt.'
+    order_created: 'Auftrag %number% wurde erstellt.'
+    completion_created: 'Auftragsabschluss %number% wurde erstellt.'
+    request_cancelled: 'Antrag %number% wurde storniert.'
+    order_cancelled: 'Auftrag %number% wurde storniert, der Antrag ist wieder offen.'
+    completion_cancelled: 'Auftragsabschluss %number% wurde storniert, der Auftrag ist wieder offen.'
+
+workflow:
+    request_not_open: 'Nur offene Anträge können umgewandelt oder storniert werden.'
+    order_not_open: 'Nur offene Aufträge können abgeschlossen oder storniert werden.'
+    completion_not_active: 'Dieser Auftragsabschluss ist bereits storniert.'
+
+admin:
+    nav:
+        home: Home
+        requests: Anträge
+        orders: Aufträge
+        completions: Auftragsabschlüsse
+        customers: Kundendaten
+        logout: Abmelden
+    login:
+        headline: Anmeldung Firmenbereich
+        username: Benutzername
+        password: Passwort
+        submit: Anmelden
+    dashboard:
+        headline: Überblick
+        subline: Alle Vorgänge auf einen Blick.
+    requests:
+        headline: Anträge
+        new_headline: '%type% erfassen'
+        new_subline: 'Für Anträge, die per Telefon, E-Mail oder vor Ort eingehen.'
+        back: Alle Anträge
+        orders: Aufträge zu diesem Antrag
+        no_orders: Noch kein Auftrag.
+    create_order:
+        subline: 'Aus Antrag %number%'
+        input: Auftragsdaten
+        inbound_label: Einsendelabel
+    orders:
+        headline: Aufträge
+        back: Alle Aufträge
+        details: Auftrag
+        request: Antrag
+        completions: Auftragsabschlüsse zu diesem Auftrag
+        no_completions: Noch kein Auftragsabschluss.
+    complete_order:
+        subline: 'Für Auftrag %number%'
+        input: Abschlussdaten
+        return_label: Rücksendelabel
+    completions:
+        headline: Auftragsabschlüsse
+        single: Auftragsabschluss
+        order: Auftrag
+        back: Alle Auftragsabschlüsse
+        details: Abschluss
+    customers:
+        headline: Kundendaten
+        single: Kontaktformular
+        context: Antrag
+        no_context: Ohne Antrag
+        back: Alle Kundendaten
+        documents: Zugehörige Dokumente
+        ip: IP-Adresse
+        ip_none: keine

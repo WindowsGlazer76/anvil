@@ -1,0 +1,42 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block headline %}{{ 'admin.orders.headline'|trans }}{% endblock %}
+
+{% block body %}
+    {% include 'components/_status_filter.html.twig' with {
+        route: 'admin_orders',
+        filter: filter,
+        filters: filters,
+    } %}
+
+    {% if orders is empty %}
+        <p class="empty">{{ 'list.empty'|trans }}</p>
+    {% else %}
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>{{ 'list.number'|trans }}</th>
+                    <th>{{ 'list.type'|trans }}</th>
+                    <th>{{ 'request.device'|trans }}</th>
+                    <th>{{ 'contact.name'|trans }}</th>
+                    <th class="num">{{ 'order.estimated_price'|trans }}</th>
+                    <th>{{ 'list.created_at'|trans }}</th>
+                    <th>{{ 'list.status'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td data-label="{{ 'list.number'|trans }}"><a class="number" href="{{ path('admin_order_show', {number: order.number}) }}">{{ order.number }}</a></td>
+                        <td data-label="{{ 'list.type'|trans }}">{{ order.type.translationKey|trans }}</td>
+                        <td data-label="{{ 'request.device'|trans }}">{{ order.serviceRequest.device }}</td>
+                        <td data-label="{{ 'contact.name'|trans }}">{{ order.serviceRequest.contactForm.fullName }}</td>
+                        <td data-label="{{ 'order.estimated_price'|trans }}" class="num">{{ order.estimatedPrice|number_format }} €</td>
+                        <td data-label="{{ 'list.created_at'|trans }}">{{ order.createdAt|date }}</td>
+                        <td data-label="{{ 'list.status'|trans }}">{% include 'components/_status_badge.html.twig' with {status: order.status} %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

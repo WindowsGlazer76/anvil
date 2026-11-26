@@ -1,0 +1,38 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block title %}{{ 'action.create_order'|trans }} {{ request.number }}{% endblock %}
+{% block headline %}{{ 'action.create_order'|trans }}{% endblock %}
+{% block subline %}<p class="page__subline">{{ 'admin.create_order.subline'|trans({'%number%': request.number}) }}</p>{% endblock %}
+
+{% block body %}
+    <p class="back-link"><a href="{{ path('admin_request_show', {number: request.number}) }}">← {{ request.number }}</a></p>
+
+    <div class="detail-grid">
+        {# Taken from the request, shown read-only (Changes §8 B). #}
+        <section class="card">
+            <h2 class="card__title">{{ (request.type.translationKey ~ '_details')|trans }}</h2>
+            <dl class="details">
+                <dt>{{ 'request.device'|trans }}</dt><dd>{{ request.device }}</dd>
+                <dt>{{ 'request.description'|trans }}</dt><dd class="prewrap">{{ request.description }}</dd>
+                <dt>{{ 'contact.name'|trans }}</dt><dd>{{ request.contactForm.fullName }}</dd>
+            </dl>
+        </section>
+
+        {{ form_start(form, {attr: {class: 'form card', novalidate: 'novalidate'}}) }}
+            <h2 class="card__title">{{ 'admin.create_order.input'|trans }}</h2>
+            {{ form_errors(form) }}
+            <div class="field-with-unit">
+                {{ form_row(form.estimatedPrice) }}
+                <span class="unit">EUR</span>
+            </div>
+            <h3 class="card__subtitle">{{ 'admin.create_order.inbound_label'|trans }}</h3>
+            {{ form_row(form.inboundTrackingNumber) }}
+            {{ form_row(form.inboundLabelInvoiceNumber) }}
+            {{ form_rest(form) }}
+            <div class="form__footer">
+                <a class="button" href="{{ path('admin_request_show', {number: request.number}) }}">{{ 'action.back'|trans }}</a>
+                <button type="submit" class="button button--primary">{{ 'action.confirm'|trans }}</button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

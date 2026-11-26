@@ -1,0 +1,18 @@
+{# Expects: contactForm (ContactForm), show_link (bool, optional). #}
+<section class="card">
+    <header class="card__header">
+        <h2 class="card__title">{{ 'contact.details_title'|trans }}</h2>
+        {% if show_link|default(false) %}
+            <a class="card__link" href="{{ path('admin_customer_show', {number: contactForm.number}) }}">{{ contactForm.number }}</a>
+        {% endif %}
+    </header>
+    <dl class="details">
+        <dt>{{ 'contact.name'|trans }}</dt><dd>{{ contactForm.fullName }}</dd>
+        <dt>{{ 'contact.address'|trans }}</dt>
+        <dd>{{ contactForm.street }}<br>{{ contactForm.postalCode }} {{ contactForm.city }}<br>{{ contactForm.country }}</dd>
+        <dt>{{ 'contact.mobile_phone'|trans }}</dt><dd><a href="tel:{{ contactForm.mobilePhone }}">{{ contactForm.mobilePhone }}</a></dd>
+        <dt>{{ 'contact.private_phone_short'|trans }}</dt><dd>{{ contactForm.privatePhone ?: '–' }}</dd>
+        <dt>{{ 'contact.email'|trans }}</dt><dd><a href="mailto:{{ contactForm.email }}">{{ contactForm.email }}</a></dd>
+        <dt>{{ 'contact.message'|trans }}</dt><dd class="prewrap">{{ contactForm.message ?: '–' }}</dd>
+    </dl>
+</section>

@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block body_class %}area-public{% endblock %}
+
+{% block menu %}
+    {% set route = app.current_route ?? '' %}
+    <a class="menubar__link {{ route starts with 'fix' or route == 'confirmation' ? 'is-active' }}" href="{{ path('fix') }}">{{ 'nav.fix'|trans }}</a>
+    <a class="menubar__link {{ route == 'contact' ? 'is-active' }}" href="{{ path('contact') }}">{{ 'nav.contact'|trans }}</a>
+    <a class="menubar__link {{ route == 'legal_imprint' ? 'is-active' }}" href="{{ path('legal_imprint') }}">{{ 'nav.imprint'|trans }}</a>
+{% endblock %}

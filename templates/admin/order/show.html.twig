@@ -1,0 +1,64 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% set request = order.serviceRequest %}
+
+{% block title %}{{ order.number }}{% endblock %}
+{% block headline %}{{ ('order_type.' ~ order.type.value|lower)|trans }} <span class="number">{{ order.number }}</span>{% endblock %}
+{% block subline %}
+    <p class="page__subline">
+        {% include 'components/_status_badge.html.twig' with {status: order.status} %}
+        · {{ 'list.created_at'|trans }} {{ order.createdAt|date }}
+    </p>
+{% endblock %}
+
+{% block header_actions %}
+    {% if order.open %}
+        <div class="header-actions">
+            <a class="button button--primary" href="{{ path('admin_order_complete', {number: order.number}) }}">{{ 'action.complete_order'|trans }}</a>
+            {% include 'components/_cancel_form.html.twig' with {
+                action: path('admin_order_cancel', {number: order.number}),
+                number: order.number,
+                confirm: 'confirm.cancel_order',
+            } %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <p class="back-link"><a href="{{ path('admin_orders') }}">← {{ 'admin.orders.back'|trans }}</a></p>
+
+    <div class="detail-grid">
+        <section class="card">
+            <h2 class="card__title">{{ 'admin.orders.details'|trans }}</h2>
+            <dl class="details">
+                <dt>{{ 'admin.orders.request'|trans }}</dt>
+                <dd><a class="number" href="{{ path('admin_request_show', {number: request.number}) }}">{{ request.number }}</a></dd>
+                <dt>{{ 'request.device'|trans }}</dt><dd>{{ request.device }}</dd>
+                <dt>{{ 'request.description'|trans }}</dt><dd class="prewrap">{{ request.description }}</dd>
+                <dt>{{ 'order.estimated_price'|trans }}</dt><dd>{{ order.estimatedPrice|number_format }} €</dd>
+                <dt>{{ 'order.inbound_tracking_number'|trans }}</dt><dd>{{ order.inboundTrackingNumber }}</dd>
+                <dt>{{ 'order.inbound_label_invoice_number'|trans }}</dt><dd>{{ order.inboundLabelInvoiceNumber }}</dd>
+                <dt>{{ 'order.terms_version'|trans }}</dt><dd>{{ order.termsVersion|date('d.m.Y') }}</dd>
+            </dl>
+        </section>
+
+        {% include 'components/_contact_details.html.twig' with {contactForm: request.contactForm, show_link: true} %}
+    </div>
+
+    <section class="card">
+        <h2 class="card__title">{{ 'admin.orders.completions'|trans }}</h2>
+        {% if order.completions is empty %}
+            <p class="muted">{{ 'admin.orders.no_completions'|trans }}</p>
+        {% else %}
+            <ul class="related">
+                {% for completion in order.completions %}
+                    <li>
+                        <a class="number" href="{{ path('admin_completion_show', {number: completion.number}) }}">{{ completion.number }}</a>
+                        {% include 'components/_status_badge.html.twig' with {status: completion.status} %}
+                        <span class="muted">{{ completion.createdAt|date }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endblock %}

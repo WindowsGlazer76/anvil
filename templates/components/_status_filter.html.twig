@@ -1,0 +1,8 @@
+{# Filter bar for status lists (Changes §9). Expects: route, filter (StatusFilter), filters (list of StatusFilter). #}
+<nav class="filterbar" aria-label="{{ 'filter.label'|trans }}">
+    {% for option in filters %}
+        <a class="filterbar__item {{ option == filter ? 'is-active' }}"
+           href="{{ path(route, option.value == 'alle' ? {} : {status: option.value}) }}"
+           {% if option == filter %}aria-current="page"{% endif %}>{{ option.translationKey|trans }}</a>
+    {% endfor %}
+</nav>

@@ -1,0 +1,31 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block headline %}{{ 'fix.headline'|trans }}{% endblock %}
+{% block subline %}<p class="page__subline">{{ 'fix.subline'|trans }}</p>{% endblock %}
+
+{% block body %}
+    <div class="choice-grid">
+        <a class="choice" href="{{ path('fix_request', {type: 'reparatur'}) }}">
+            <span class="choice__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>
+            </span>
+            <span class="choice__title">{{ 'fix.repair.title'|trans }}</span>
+            <span class="choice__text">{{ 'fix.repair.text'|trans }}</span>
+            <span class="choice__cta">{{ 'fix.repair.cta'|trans }} →</span>
+        </a>
+        <a class="choice" href="{{ path('fix_request', {type: 'wartung'}) }}">
+            <span class="choice__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            </span>
+            <span class="choice__title">{{ 'fix.maintenance.title'|trans }}</span>
+            <span class="choice__text">{{ 'fix.maintenance.text'|trans }}</span>
+            <span class="choice__cta">{{ 'fix.maintenance.cta'|trans }} →</span>
+        </a>
+    </div>
+
+    <ol class="steps">
+        <li><strong>{{ 'fix.steps.one.title'|trans }}</strong> {{ 'fix.steps.one.text'|trans }}</li>
+        <li><strong>{{ 'fix.steps.two.title'|trans }}</strong> {{ 'fix.steps.two.text'|trans }}</li>
+        <li><strong>{{ 'fix.steps.three.title'|trans }}</strong> {{ 'fix.steps.three.text'|trans }}</li>
+    </ol>
+{% endblock %}

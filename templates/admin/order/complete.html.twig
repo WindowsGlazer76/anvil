@@ -1,0 +1,37 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block title %}{{ 'action.complete_order'|trans }} {{ order.number }}{% endblock %}
+{% block headline %}{{ 'action.complete_order'|trans }}{% endblock %}
+{% block subline %}<p class="page__subline">{{ 'admin.complete_order.subline'|trans({'%number%': order.number}) }}</p>{% endblock %}
+
+{% block body %}
+    <p class="back-link"><a href="{{ path('admin_order_show', {number: order.number}) }}">← {{ order.number }}</a></p>
+
+    <div class="detail-grid">
+        <section class="card">
+            <h2 class="card__title">{{ 'admin.orders.details'|trans }}</h2>
+            <dl class="details">
+                <dt>{{ 'request.device'|trans }}</dt><dd>{{ order.serviceRequest.device }}</dd>
+                <dt>{{ 'contact.name'|trans }}</dt><dd>{{ order.serviceRequest.contactForm.fullName }}</dd>
+                <dt>{{ 'order.estimated_price'|trans }}</dt><dd>{{ order.estimatedPrice|number_format }} €</dd>
+            </dl>
+        </section>
+
+        {{ form_start(form, {attr: {class: 'form card', novalidate: 'novalidate'}}) }}
+            <h2 class="card__title">{{ 'admin.complete_order.input'|trans }}</h2>
+            {{ form_errors(form) }}
+            <div class="field-with-unit">
+                {{ form_row(form.finalPrice) }}
+                <span class="unit">EUR</span>
+            </div>
+            <h3 class="card__subtitle">{{ 'admin.complete_order.return_label'|trans }}</h3>
+            {{ form_row(form.returnTrackingNumber) }}
+            {{ form_row(form.returnLabelInvoiceNumber) }}
+            {{ form_rest(form) }}
+            <div class="form__footer">
+                <a class="button" href="{{ path('admin_order_show', {number: order.number}) }}">{{ 'action.back'|trans }}</a>
+                <button type="submit" class="button button--primary">{{ 'action.confirm'|trans }}</button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

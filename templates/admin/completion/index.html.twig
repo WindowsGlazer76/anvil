@@ -1,0 +1,41 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block headline %}{{ 'admin.completions.headline'|trans }}{% endblock %}
+
+{% block body %}
+    {# Completions have no open state: All / Done / Cancelled only (briefing "Auftragsabschlüsse"). #}
+    {% include 'components/_status_filter.html.twig' with {
+        route: 'admin_completions',
+        filter: filter,
+        filters: filters,
+    } %}
+
+    {% if completions is empty %}
+        <p class="empty">{{ 'list.empty'|trans }}</p>
+    {% else %}
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>{{ 'list.number'|trans }}</th>
+                    <th>{{ 'admin.completions.order'|trans }}</th>
+                    <th>{{ 'contact.name'|trans }}</th>
+                    <th class="num">{{ 'completion.final_price'|trans }}</th>
+                    <th>{{ 'list.created_at'|trans }}</th>
+                    <th>{{ 'list.status'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for completion in completions %}
+                    <tr>
+                        <td data-label="{{ 'list.number'|trans }}"><a class="number" href="{{ path('admin_completion_show', {number: completion.number}) }}">{{ completion.number }}</a></td>
+                        <td data-label="{{ 'admin.completions.order'|trans }}">{{ completion.serviceOrder.number }}</td>
+                        <td data-label="{{ 'contact.name'|trans }}">{{ completion.serviceOrder.serviceRequest.contactForm.fullName }}</td>
+                        <td data-label="{{ 'completion.final_price'|trans }}" class="num">{{ completion.finalPrice|number_format }} €</td>
+                        <td data-label="{{ 'list.created_at'|trans }}">{{ completion.createdAt|date }}</td>
+                        <td data-label="{{ 'list.status'|trans }}">{% include 'components/_status_badge.html.twig' with {status: completion.status} %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

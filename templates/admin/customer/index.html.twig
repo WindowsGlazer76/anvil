@@ -1,0 +1,48 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block headline %}{{ 'admin.customers.headline'|trans }}{% endblock %}
+
+{% block body %}
+    <nav class="filterbar" aria-label="{{ 'filter.label'|trans }}">
+        {% for option in filters %}
+            <a class="filterbar__item {{ option == filter ? 'is-active' }}"
+               href="{{ path('admin_customers', option == 'alle' ? {} : {filter: option}) }}"
+               {% if option == filter %}aria-current="page"{% endif %}>{{ ('customers.filter.' ~ option)|trans }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if contactForms is empty %}
+        <p class="empty">{{ 'list.empty'|trans }}</p>
+    {% else %}
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>{{ 'list.number'|trans }}</th>
+                    <th>{{ 'contact.name'|trans }}</th>
+                    <th>{{ 'contact.city'|trans }}</th>
+                    <th>{{ 'contact.email'|trans }}</th>
+                    <th>{{ 'admin.customers.context'|trans }}</th>
+                    <th>{{ 'list.created_at'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contactForm in contactForms %}
+                    <tr>
+                        <td data-label="{{ 'list.number'|trans }}"><a class="number" href="{{ path('admin_customer_show', {number: contactForm.number}) }}">{{ contactForm.number }}</a></td>
+                        <td data-label="{{ 'contact.name'|trans }}">{{ contactForm.fullName }}</td>
+                        <td data-label="{{ 'contact.city'|trans }}">{{ contactForm.postalCode }} {{ contactForm.city }}</td>
+                        <td data-label="{{ 'contact.email'|trans }}">{{ contactForm.email }}</td>
+                        <td data-label="{{ 'admin.customers.context'|trans }}">
+                            {% if contactForm.serviceRequest %}
+                                <span class="number">{{ contactForm.serviceRequest.number }}</span>
+                            {% else %}
+                                <span class="muted">{{ 'admin.customers.no_context'|trans }}</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="{{ 'list.created_at'|trans }}">{{ contactForm.createdAt|date }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

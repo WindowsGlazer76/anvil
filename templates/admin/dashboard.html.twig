@@ -1,0 +1,49 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block headline %}{{ 'admin.dashboard.headline'|trans }}{% endblock %}
+{% block subline %}<p class="page__subline">{{ 'admin.dashboard.subline'|trans }}</p>{% endblock %}
+
+{% macro stat(label, value, href, modifier) %}
+    <a class="stat stat--{{ modifier }}" href="{{ href }}">
+        <span class="stat__value">{{ value|default(0) }}</span>
+        <span class="stat__label">{{ label|trans }}</span>
+    </a>
+{% endmacro %}
+
+{% block body %}
+    {% import _self as ui %}
+
+    <section class="stat-group">
+        <h2 class="stat-group__title"><a href="{{ path('admin_requests') }}">{{ 'admin.nav.requests'|trans }}</a></h2>
+        <div class="stat-grid">
+            {{ ui.stat('status.request.open', requestCounts.OPEN ?? 0, path('admin_requests', {status: 'offen'}), 'open') }}
+            {{ ui.stat('status.request.converted', requestCounts.CONVERTED ?? 0, path('admin_requests', {status: 'abgeschlossen'}), 'done') }}
+            {{ ui.stat('status.request.cancelled', requestCounts.CANCELLED ?? 0, path('admin_requests', {status: 'storno'}), 'cancelled') }}
+        </div>
+    </section>
+
+    <section class="stat-group">
+        <h2 class="stat-group__title"><a href="{{ path('admin_orders') }}">{{ 'admin.nav.orders'|trans }}</a></h2>
+        <div class="stat-grid">
+            {{ ui.stat('status.order.open', orderCounts.OPEN ?? 0, path('admin_orders', {status: 'offen'}), 'open') }}
+            {{ ui.stat('status.order.completed', orderCounts.COMPLETED ?? 0, path('admin_orders', {status: 'abgeschlossen'}), 'done') }}
+            {{ ui.stat('status.order.cancelled', orderCounts.CANCELLED ?? 0, path('admin_orders', {status: 'storno'}), 'cancelled') }}
+        </div>
+    </section>
+
+    <section class="stat-group">
+        <h2 class="stat-group__title"><a href="{{ path('admin_completions') }}">{{ 'admin.nav.completions'|trans }}</a></h2>
+        <div class="stat-grid">
+            {{ ui.stat('status.completion.completed', completionCounts.COMPLETED ?? 0, path('admin_completions', {status: 'abgeschlossen'}), 'done') }}
+            {{ ui.stat('status.completion.cancelled', completionCounts.CANCELLED ?? 0, path('admin_completions', {status: 'storno'}), 'cancelled') }}
+        </div>
+    </section>
+
+    <section class="stat-group">
+        <h2 class="stat-group__title"><a href="{{ path('admin_customers') }}">{{ 'admin.nav.customers'|trans }}</a></h2>
+        <div class="stat-grid">
+            {{ ui.stat('customers.filter.ohne-kontext', contactCounts.without, path('admin_customers', {filter: 'ohne-kontext'}), 'neutral') }}
+            {{ ui.stat('customers.filter.mit-kontext', contactCounts.with, path('admin_customers', {filter: 'mit-kontext'}), 'neutral') }}
+        </div>
+    </section>
+{% endblock %}

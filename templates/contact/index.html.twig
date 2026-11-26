@@ -1,0 +1,47 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block headline %}{{ 'contact_page.headline'|trans }}{% endblock %}
+{% block subline %}<p class="page__subline">{{ 'contact_page.subline'|trans }}</p>{% endblock %}
+
+{% block body %}
+    {{ form_start(form, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
+        {{ form_errors(form) }}
+        <fieldset class="card">
+            <legend class="card__title">{{ 'contact.section_title'|trans }}</legend>
+            <div class="grid-2">
+                {{ form_row(form.firstName) }}
+                {{ form_row(form.lastName) }}
+            </div>
+            {{ form_row(form.street) }}
+            <div class="grid-3">
+                {{ form_row(form.postalCode) }}
+                {{ form_row(form.city) }}
+                {{ form_row(form.country) }}
+            </div>
+            <div class="grid-2">
+                {{ form_row(form.mobilePhone) }}
+                {{ form_row(form.privatePhone) }}
+            </div>
+            {{ form_row(form.email) }}
+            {{ form_row(form.message) }}
+        </fieldset>
+
+        {{ form_rest(form) }}
+
+        <div class="form__footer">
+            <p class="form__hint">{{ 'form.required_hint'|trans }}</p>
+            <button type="submit" class="button button--primary button--large">{{ 'contact_page.submit'|trans }}</button>
+        </div>
+    {{ form_end(form) }}
+
+    {# Banner below the submit button (briefing "Kontakt"). #}
+    <aside class="contact-banner">
+        <p class="contact-banner__title">{{ 'contact_page.banner_title'|trans }}</p>
+        <p>{{ 'contact_page.banner_phone'|trans }} <a href="tel:{{ company.phone|replace({' ': ''}) }}">{{ company.phone }}</a></p>
+        <p>{{ 'contact_page.banner_email'|trans }} <a href="mailto:{{ company.email }}">{{ company.email }}</a></p>
+    </aside>
+
+    <p class="privacy-note">
+        {{ 'form.privacy_note'|trans({'%privacy_url%': path('legal_privacy')})|raw }}
+    </p>
+{% endblock %}

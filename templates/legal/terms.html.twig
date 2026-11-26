@@ -1,0 +1,10 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block headline %}{{ 'legal.terms.headline'|trans }}{% endblock %}
+{% block subline %}<p class="page__subline">{{ 'legal.terms.version'|trans({'%version%': version|date('d.m.Y')}) }}</p>{% endblock %}
+
+{% block body %}
+    <section class="card prose">
+        {% include termsTemplate %}
+    </section>
+{% endblock %}

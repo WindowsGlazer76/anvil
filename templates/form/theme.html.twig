@@ -1,0 +1,39 @@
+{% use 'form_div_layout.html.twig' %}
+
+{# Compact form theme: label, field, help and errors in one row. #}
+{% block form_row %}
+    {%- set row_attr = row_attr|merge({class: ('field ' ~ (row_attr.class|default('')) ~ (errors|length > 0 ? ' field--invalid' : ''))|trim}) -%}
+    <div {% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form) -}}
+        {{- form_widget(form, {attr: {'aria-invalid': errors|length > 0 ? 'true' : 'false'}}) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{% endblock %}
+
+{% block form_label %}
+    {%- if label is not same as(false) -%}
+        {%- set label_attr = label_attr|merge({class: ('field__label ' ~ (label_attr.class|default('')))|trim}) -%}
+        {{- parent() -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block form_label_content %}
+    {{- parent() -}}
+    {%- if required -%}<span class="field__required" aria-hidden="true">*</span>{%- endif -%}
+{% endblock %}
+
+{% block form_errors %}
+    {%- if errors|length > 0 -%}
+        <ul class="{{ compound ? 'form-errors' : 'field__errors' }}">
+            {%- for error in errors -%}
+                <li>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{% endblock %}
+
+{% block widget_attributes %}
+    {%- set attr = attr|merge({class: ('input ' ~ (attr.class|default('')))|trim}) -%}
+    {{- parent() -}}
+{% endblock %}

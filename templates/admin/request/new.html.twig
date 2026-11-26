@@ -1,0 +1,9 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block headline %}{{ 'admin.requests.new_headline'|trans({'%type%': type.translationKey|trans}) }}{% endblock %}
+{% block subline %}<p class="page__subline">{{ 'admin.requests.new_subline'|trans }}</p>{% endblock %}
+
+{% block body %}
+    <p class="back-link"><a href="{{ path('admin_requests') }}">← {{ 'admin.requests.back'|trans }}</a></p>
+    {% include 'fix/_request_form.html.twig' with {form: form, type: type, submit_label: 'action.create'} %}
+{% endblock %}

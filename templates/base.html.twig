@@ -1,23 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app.request.locale|default('de') }}">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
-
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex">
+        <title>{% block title %}{{ block('headline')|striptags|trim }}{% endblock %} · Anvil</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231f2937%22/><path d=%22M7 12h18l-3 5h-4v5h4v3H10v-3h4v-5H9z%22 fill=%22%23f59e0b%22/></svg>">
+        {% block stylesheets %}{% endblock %}
         {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="{% block body_class %}{% endblock %}">
+        <header class="shell">
+            {# Title bar: Anvil logo with the company name below, on every page (briefing "Shell"). #}
+            <div class="titlebar">
+                <a class="brand" href="{% block brand_href %}{{ path('fix') }}{% endblock %}">
+                    <span class="brand__logo" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" width="34" height="34"><path d="M5 11h22l-3.5 6H19v5h4v4H9v-4h4v-5H8.5z" fill="currentColor"/></svg>
+                    </span>
+                    <span class="brand__text">
+                        <span class="brand__name">Anvil</span>
+                        <span class="brand__company">{{ company.name }}</span>
+                    </span>
+                </a>
+            </div>
+            <nav class="menubar" aria-label="{{ 'nav.label'|trans }}">
+                <div class="menubar__inner">
+                    {% block menu %}{% endblock %}
+                </div>
+            </nav>
+        </header>
+
+        <div class="demo-banner" role="note">{{ 'demo.banner'|trans }}</div>
+
+        <main class="page">
+            <div class="page__inner">
+                <header class="page__header">
+                    <h1 class="page__headline">{% block headline %}{% endblock %}</h1>
+                    {% block subline %}{% endblock %}
+                    {% block header_actions %}{% endblock %}
+                </header>
+
+                {% for type, messages in app.flashes(['success', 'error']) %}
+                    {% for message in messages %}
+                        <div class="alert alert--{{ type }}" role="{{ type == 'error' ? 'alert' : 'status' }}">{{ message|trans }}</div>
+                    {% endfor %}
+                {% endfor %}
+
+                {% block body %}{% endblock %}
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="footer__inner">
+                <span>© {{ 'now'|date('Y') }} {{ company.name }} · Anvil</span>
+                <nav class="footer__links" aria-label="{{ 'nav.legal'|trans }}">
+                    <a href="{{ path('legal_imprint') }}">{{ 'nav.imprint'|trans }}</a>
+                    <a href="{{ path('legal_privacy') }}">{{ 'nav.privacy'|trans }}</a>
+                    <a href="{{ path('legal_terms') }}">{{ 'nav.terms'|trans }}</a>
+                </nav>
+            </div>
+        </footer>
     </body>
 </html>

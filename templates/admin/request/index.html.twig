@@ -1,0 +1,48 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% block headline %}{{ 'admin.requests.headline'|trans }}{% endblock %}
+
+{% block header_actions %}
+    {# "+" button for requests that come in through other channels (briefing "Anträge"). #}
+    <div class="header-actions">
+        <a class="button button--primary" href="{{ path('admin_request_new', {type: 'reparatur'}) }}">+ {{ 'request_type.repair'|trans }}</a>
+        <a class="button button--primary" href="{{ path('admin_request_new', {type: 'wartung'}) }}">+ {{ 'request_type.maintenance'|trans }}</a>
+    </div>
+{% endblock %}
+
+{% block body %}
+    {% include 'components/_status_filter.html.twig' with {
+        route: 'admin_requests',
+        filter: filter,
+        filters: filters,
+    } %}
+
+    {% if requests is empty %}
+        <p class="empty">{{ 'list.empty'|trans }}</p>
+    {% else %}
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>{{ 'list.number'|trans }}</th>
+                    <th>{{ 'list.type'|trans }}</th>
+                    <th>{{ 'request.device'|trans }}</th>
+                    <th>{{ 'contact.name'|trans }}</th>
+                    <th>{{ 'list.created_at'|trans }}</th>
+                    <th>{{ 'list.status'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for request in requests %}
+                    <tr>
+                        <td data-label="{{ 'list.number'|trans }}"><a class="number" href="{{ path('admin_request_show', {number: request.number}) }}">{{ request.number }}</a></td>
+                        <td data-label="{{ 'list.type'|trans }}">{{ request.type.translationKey|trans }}</td>
+                        <td data-label="{{ 'request.device'|trans }}">{{ request.device }}</td>
+                        <td data-label="{{ 'contact.name'|trans }}">{{ request.contactForm.fullName }}</td>
+                        <td data-label="{{ 'list.created_at'|trans }}">{{ request.createdAt|date }}</td>
+                        <td data-label="{{ 'list.status'|trans }}">{% include 'components/_status_badge.html.twig' with {status: request.status} %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

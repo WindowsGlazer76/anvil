@@ -7,6 +7,15 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Storage is always UTC (ADR-004). Display and the date part of numbers use this
+    # time zone (Changes §7).
+    app.business_timezone: 'Europe/Berlin'
+
+    # Company master data, shown in the title bar and on /kontakt. Placeholders until
+    # an operator exists (Changes, open points).
+    app.company.name: 'Musterwerkstatt GmbH'
+    app.company.phone: '+49 000 0000000'
+    app.company.email: 'kontakt@example.com'
 
 services:
     # default configuration for services in *this* file

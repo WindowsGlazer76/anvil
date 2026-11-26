@@ -1,0 +1,4 @@
+# Custom validation messages (ADR-011). Standard messages come from Symfony.
+validation:
+    phone: 'Bitte geben Sie eine gültige Telefonnummer ein (Ziffern, Leerzeichen, + ( ) / -).'
+    honeypot: 'Die Anfrage konnte nicht verarbeitet werden.'

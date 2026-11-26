@@ -1,0 +1,26 @@
+{% extends 'layout/public.html.twig' %}
+
+{% block headline %}{{ 'confirmation.headline'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="card card--success">
+        {% if submission.kind == 'request' %}
+            <p>{{ 'confirmation.request_text'|trans }}</p>
+            <dl class="details details--numbers">
+                <dt>{{ 'confirmation.request_number'|trans }}</dt>
+                <dd class="number">{{ submission.requestNumber }}</dd>
+                <dt>{{ 'confirmation.contact_number'|trans }}</dt>
+                <dd class="number">{{ submission.contactFormNumber }}</dd>
+            </dl>
+        {% else %}
+            <p>{{ 'confirmation.contact_text'|trans }}</p>
+            <dl class="details details--numbers">
+                <dt>{{ 'confirmation.contact_number'|trans }}</dt>
+                <dd class="number">{{ submission.contactFormNumber }}</dd>
+            </dl>
+        {% endif %}
+        <p class="muted">{{ 'confirmation.keep_number'|trans }}</p>
+    </section>
+
+    <p><a class="button" href="{{ path('fix') }}">{{ 'confirmation.back'|trans }}</a></p>
+{% endblock %}

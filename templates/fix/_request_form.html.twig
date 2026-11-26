@@ -1,0 +1,39 @@
+{# Request form with embedded contact form. Shared by /fix/{type} and the admin "+" button.
+   Expects: form, type (RequestType), submit_label (translation key). #}
+{{ form_start(form, {attr: {class: 'form', novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
+
+    <fieldset class="card">
+        <legend class="card__title">{{ (type.translationKey ~ '_details')|trans }}</legend>
+        {{ form_row(form.device) }}
+        {{ form_row(form.description) }}
+    </fieldset>
+
+    <fieldset class="card">
+        <legend class="card__title">{{ 'contact.section_title'|trans }}</legend>
+        {{ form_errors(form.contactForm) }}
+        <div class="grid-2">
+            {{ form_row(form.contactForm.firstName) }}
+            {{ form_row(form.contactForm.lastName) }}
+        </div>
+        {{ form_row(form.contactForm.street) }}
+        <div class="grid-3">
+            {{ form_row(form.contactForm.postalCode) }}
+            {{ form_row(form.contactForm.city) }}
+            {{ form_row(form.contactForm.country) }}
+        </div>
+        <div class="grid-2">
+            {{ form_row(form.contactForm.mobilePhone) }}
+            {{ form_row(form.contactForm.privatePhone) }}
+        </div>
+        {{ form_row(form.contactForm.email) }}
+        {{ form_row(form.contactForm.message) }}
+    </fieldset>
+
+    {{ form_rest(form) }}
+
+    <div class="form__footer">
+        <p class="form__hint">{{ 'form.required_hint'|trans }}</p>
+        <button type="submit" class="button button--primary button--large">{{ submit_label|trans }}</button>
+    </div>
+{{ form_end(form) }}

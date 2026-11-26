@@ -2,7 +2,7 @@
 
 Fachliche und sachliche Festlegungen für den Release **Anvil 0.0.1**. Hält fest, *was* das System tut. Architektonische Entscheidungen stehen in `ADR_0.0.1.md`. Diese Datei wird während der Entwicklung von 0.0.1 fortlaufend aktualisiert und zum Release eingefroren.
 
-Stand: 2026-11-21
+Stand: 2026-11-26
 
 ---
 
@@ -62,13 +62,18 @@ Alle Preise sind in **EUR**. Keine Währungsspalte; `estimated_price` ist `NUMER
 
 `XXXX` ist ein vierstelliger Zähler, der pro Präfix und Tag bei 0001 beginnt (max. 9999/Tag). Die interne Abschlussnummer heißt bewusst `AA-…` statt `RE-…`, damit sie nicht mit einer echten Rechnung verwechselt wird.
 
+- **Datum:** `JJJJMMDD` und der tägliche Neustart des Zählers richten sich nach deutscher Ortszeit (`Europe/Berlin`), damit die Nummer dem Datum entspricht, das Kunde und Firma sehen. Auch alle angezeigten Zeitstempel sind deutsche Ortszeit.
+- **Mehr als 9999 Vorgänge pro Tag und Präfix:** Der Vorgang wird nicht angelegt, die Oberfläche meldet „Heute können keine weiteren Vorgänge angelegt werden. Bitte versuchen Sie es morgen erneut.“
+
 ## 8. Abläufe
 
 **A) Antrag (Kunde).** Antragsteil plus eingebettetes Kontaktformular. Nach Validierung werden Kontaktformular (mit `source = WEB` und IP) und Antrag (`OPEN`) in einer Transaktion angelegt, danach Weiterleitung auf eine Bestätigungsseite mit den Nummern.
 
 **B) Auftrag erstellen (Firma).** Auf einem offenen Antrag: Gerät und Beschreibung werden nur angezeigt; eingegeben werden voraussichtlicher Preis (EUR) sowie Sendungs- und Rechnungsnummer des Einsendelabels. Beim Bestätigen entsteht der Auftrag (mit der aktuellen AGB-Version), der Antrag wird `CONVERTED`, und das Auftrags-PDF wird heruntergeladen.
 
-**C) Auftragsabschluss (Firma).** Eingabe von Sendungs- und Rechnungsnummer des Rücksendelabels. Der Auftrag wird `COMPLETED`, ein Auftragsabschluss entsteht, das Abschluss-PDF wird heruntergeladen.
+**C) Auftragsabschluss (Firma).** Eingabe des **Endpreises (EUR, Pflicht)** sowie von Sendungs- und Rechnungsnummer des Rücksendelabels. Der Auftrag wird `COMPLETED`, ein Auftragsabschluss entsteht, das Abschluss-PDF wird heruntergeladen. Der Endpreis ist der tatsächlich berechnete Betrag; er steht neben dem voraussichtlichen Preis des Auftrags. Der Auftragsabschluss bleibt trotzdem keine Rechnung (siehe Abschnitt 7).
+
+**Stand der Umsetzung (2026-11-26):** Abläufe A–D sind umgesetzt. Die PDF-Downloads in B und C fehlen noch; nach dem Bestätigen leitet die Anwendung auf die Detailseite des neuen Auftrags bzw. Abschlusses weiter.
 
 **D) Storno.** Es gelten ausschließlich die Übergänge aus Abschnitt 9. Jede Aktion läuft in einer Transaktion samt Folgewirkung.
 
@@ -115,16 +120,38 @@ Impressum, Datenschutzerklärung und AGB werden als Platzhalter angelegt und sin
 
 Anvil ist ein Demo-Projekt ohne echten Betreiber. In der Oberfläche und im README wird darauf hingewiesen, keine echten Daten einzugeben.
 
+Es gibt keinen öffentlichen Demo-Zugang zum Firmenbereich. Bei Vorführungen zeigt der Entwickler den Firmenbereich selbst (technisch: `ADR_0.0.1.md`, ADR-006).
+
+## 14. Oberfläche
+
+**Auf jeder Seite:** Eine oben fixierte Titelleiste mit dem Schriftzug „Anvil“ und darunter dem Namen der Firma, darunter die Menüleiste. Jede Seite hat eine kurze, prägnante Überschrift. Im Footer stehen Impressum, Datenschutz und AGB, darüber ein Demo-Hinweis.
+
+**Kundenbereich** (Menü: „Fix!“, „Kontakt“, „Impressum“):
+- **Fix!** ist die Startseite (`/` leitet auf `/fix` weiter). Zwei große Schaltflächen führen zu Reparatur und Wartung.
+- `/fix/reparatur` bzw. `/fix/wartung`: Antragsformular, darunter das Kontaktformular und der Absende-Button. Danach folgt eine Bestätigungsseite mit Antrags- und Kontaktformularnummer.
+- **Kontakt** (`/kontakt`): Kontaktformular mit Pflicht-Nachricht. Darunter ein Banner mit Telefon/WhatsApp und E-Mail der Firma.
+
+**Firmenbereich** (Menü: „Home“, „Anträge“, „Aufträge“, „Auftragsabschlüsse“, „Kundendaten“, dazu „Abmelden“):
+- **Home:** Zahlen zu offenen, abgeschlossenen und stornierten Anträgen und Aufträgen, zu abgeschlossenen und stornierten Auftragsabschlüssen und zu Kundendaten mit und ohne Kontext. Jede Zahl führt zur gefilterten Liste.
+- **Anträge:** Filter „Alle / Offen / Abgeschlossen / Storno“ und Buttons „+ Reparaturantrag“ und „+ Wartungsantrag“. Die Detailseite eines offenen Antrags bietet „Auftrag erstellen“ und „Stornieren“.
+- **Aufträge:** dieselben Filter. Die Detailseite eines offenen Auftrags bietet „Auftragsabschluss“ und „Stornieren“.
+- **Auftragsabschlüsse:** Filter „Alle / Abgeschlossen / Storno“. Die Detailseite eines aktiven Abschlusses bietet „Stornieren“.
+- **Kundendaten:** Filter „Alle / Ohne Kontext / Mit Kontext“. Die Detailseite zeigt alle Kundendaten und verlinkt, falls vorhanden, Antrag, Aufträge und Auftragsabschlüsse.
+- Vor jedem Storno fragt die Oberfläche nach einer Bestätigung.
+
+**Schutz der öffentlichen Formulare:** höchstens 5 Einsendungen je IP-Adresse in 15 Minuten, danach ein Hinweis „Zu viele Anfragen“. Im Firmenbereich sind höchstens 5 Login-Versuche in 15 Minuten möglich.
+
+**Firmenstammdaten** (Name, Telefon, E-Mail) stehen zentral in `config/services.yaml` und sind vorerst Platzhalter („Musterwerkstatt GmbH“).
+
 ---
 
 ## Offene fachliche Punkte
 
 - **Rechtstexte-Inhalt:** Impressum, Datenschutzerklärung, AGB-Text und ggf. Widerrufsbelehrung kommen vom Betreiber.
-- **Firmenstammdaten:** Name, Logo, Telefon, E-Mail der Firma stehen noch nicht fest (zentral in der Konfiguration).
+- **Firmenstammdaten:** Name, Logo, Telefon, E-Mail der Firma stehen noch nicht fest. Derzeit stehen Platzhalter in `config/services.yaml` (siehe Abschnitt 14).
 - **Stornierte Anträge ohne Auftrag:** bleiben nach aktueller Festlegung dauerhaft erhalten; falls sie nach 30 Tagen gelöscht werden sollen, ist das noch zu entscheiden.
-- **Datum in den Nummern (Abschnitt 7):** Festlegen, ob `JJJJMMDD` und der tägliche Neustart des Zählers nach deutscher Ortszeit oder nach UTC gelten. Vorschlag: deutsche Ortszeit, damit die Nummer dem Datum entspricht, das der Kunde sieht. Technische Umsetzung siehe `ADR_0.0.1.md`.
-- **Mehr als 9999 Vorgänge pro Tag:** Was passiert, wenn der Zähler eines Präfixes an einem Tag 9999 erreicht? (Für die Demo unkritisch, aber festzulegen, z. B. Fehlermeldung „Bitte später erneut versuchen“.)
-- **Endpreis:** Erfasst wird nur der voraussichtliche Preis beim Auftrag. Offen ist, ob beim Auftragsabschluss ein tatsächlicher Endpreis erfasst wird.
-- **Verwendung der E-Mail-Adresse:** E-Mail ist Pflichtfeld, ihre Verwendung ist aber nicht festgelegt. Zu entscheiden: Bestätigungs- oder Status-Mails an den Kunden, oder nur Kontaktmöglichkeit für die Firma? (Hat Auswirkungen auf die Datenschutzerklärung.)
-- **Captcha:** Laut `ADR_0.0.1.md` (ADR-007) „optional“. Zu entscheiden, ob es in 0.0.1 kommt und welches (datenschutzfreundlich, z. B. selbst gehostet).
-- **Demo-Zugang zum Firmenbereich:** Soll der Firmenbereich für die Vorführung zugänglich sein (z. B. Demo-Login, regelmäßiger Daten-Reset)? Technische Seite siehe `ADR_0.0.1.md`.
+- **Verwendung der E-Mail-Adresse:** E-Mail ist Pflichtfeld, ihre Verwendung ist aber nicht festgelegt. Zu entscheiden: Bestätigungs- oder Status-Mails an den Kunden, oder nur Kontaktmöglichkeit für die Firma? (Hat Auswirkungen auf die Datenschutzerklärung.) Derzeit werden keine E-Mails verschickt.
+- **Captcha:** Laut `ADR_0.0.1.md` (ADR-007) „optional“. Zu entscheiden, ob es in 0.0.1 kommt und welches (datenschutzfreundlich, z. B. selbst gehostet). Derzeit schützen Rate Limiter, Honeypot und CSRF.
+- **Listen ohne Seitenaufteilung:** Die Listen zeigen derzeit alle Einträge. Für die Demo reicht das; bei vielen Einträgen wäre eine Seitenaufteilung nötig.
+
+**Entschieden am 2026-11-26:** Datum in den Nummern (Abschnitt 7: deutsche Ortszeit), mehr als 9999 Vorgänge pro Tag (Abschnitt 7: Fehlermeldung), Endpreis (Abschnitt 8 C: Pflichtfeld beim Abschluss), Demo-Zugang (Abschnitt 13: kein öffentlicher Demo-Login).

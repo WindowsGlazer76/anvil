@@ -1,0 +1,6 @@
+{# POST + CSRF, never a plain link (ADR-010). Expects: action (URL), number, confirm (translation key).
+   The confirmation dialog is attached in assets/app.js (no inline JavaScript, ADR-008 CSP). #}
+<form method="post" action="{{ action }}" class="inline-form" data-confirm="{{ confirm|trans({'%number%': number}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('cancel-' ~ number) }}">
+    <button type="submit" class="button button--danger">{{ 'action.cancel'|trans }}</button>
+</form>

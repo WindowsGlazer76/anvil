@@ -1,0 +1,51 @@
+{% extends 'layout/admin.html.twig' %}
+
+{% set request = contactForm.serviceRequest %}
+
+{% block title %}{{ contactForm.number }}{% endblock %}
+{% block headline %}{{ 'admin.customers.single'|trans }} <span class="number">{{ contactForm.number }}</span>{% endblock %}
+{% block subline %}
+    <p class="page__subline">
+        {{ 'list.created_at'|trans }} {{ contactForm.createdAt|date }}
+        · {{ ('source.' ~ contactForm.source.value|lower)|trans }}
+        · {{ 'admin.customers.ip'|trans }} {{ contactForm.ipAddress ?? 'admin.customers.ip_none'|trans }}
+    </p>
+{% endblock %}
+
+{% block body %}
+    <p class="back-link"><a href="{{ path('admin_customers') }}">← {{ 'admin.customers.back'|trans }}</a></p>
+
+    <div class="detail-grid">
+        {% include 'components/_contact_details.html.twig' with {contactForm: contactForm} %}
+
+        {# Related documents, if any (briefing "Kundendaten"). #}
+        <section class="card">
+            <h2 class="card__title">{{ 'admin.customers.documents'|trans }}</h2>
+            {% if request is null %}
+                <p class="muted">{{ 'admin.customers.no_context'|trans }}</p>
+            {% else %}
+                <ul class="related">
+                    <li>
+                        <span class="related__label">{{ request.type.translationKey|trans }}</span>
+                        <a class="number" href="{{ path('admin_request_show', {number: request.number}) }}">{{ request.number }}</a>
+                        {% include 'components/_status_badge.html.twig' with {status: request.status} %}
+                    </li>
+                    {% for order in request.orders %}
+                        <li>
+                            <span class="related__label">{{ 'admin.completions.order'|trans }}</span>
+                            <a class="number" href="{{ path('admin_order_show', {number: order.number}) }}">{{ order.number }}</a>
+                            {% include 'components/_status_badge.html.twig' with {status: order.status} %}
+                        </li>
+                        {% for completion in order.completions %}
+                            <li class="related__nested">
+                                <span class="related__label">{{ 'admin.completions.single'|trans }}</span>
+                                <a class="number" href="{{ path('admin_completion_show', {number: completion.number}) }}">{{ completion.number }}</a>
+                                {% include 'components/_status_badge.html.twig' with {status: completion.status} %}
+                            </li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

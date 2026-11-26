@@ -1,0 +1,13 @@
+# Protection of the public forms against mass submissions (ADR-007).
+framework:
+    rate_limiter:
+        public_form:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+
+when@test:
+    framework:
+        rate_limiter:
+            public_form:
+                policy: no_limit

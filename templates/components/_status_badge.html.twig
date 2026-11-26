@@ -1,0 +1,2 @@
+{# Usage: {% include 'components/_status_badge.html.twig' with {status: entity.status} %} #}
+<span class="badge badge--{{ status.value|lower }}">{{ status.translationKey|trans }}</span>

@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block body_class %}area-admin area-login{% endblock %}
+{% block headline %}{{ 'admin.login.headline'|trans }}{% endblock %}
+
+{% block body %}
+    <form method="post" action="{{ path('admin_login') }}" class="form card login-card">
+        {% if error %}
+            <div class="alert alert--error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+
+        <div class="field">
+            <label class="field__label" for="username">{{ 'admin.login.username'|trans }}</label>
+            <input class="input" type="text" id="username" name="_username" value="{{ last_username }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+            <label class="field__label" for="password">{{ 'admin.login.password'|trans }}</label>
+            <input class="input" type="password" id="password" name="_password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <button type="submit" class="button button--primary button--large button--block">{{ 'admin.login.submit'|trans }}</button>
+    </form>
+{% endblock %}

@@ -1,5 +1,19 @@
 twig:
     file_name_pattern: '*.twig'
+    form_themes: ['form/theme.html.twig']
+    date:
+        # Timestamps are stored in UTC and only converted for display (ADR-004).
+        timezone: '%app.business_timezone%'
+        format: 'd.m.Y-H:i:s'
+    number_format:
+        decimals: 2
+        decimal_point: ','
+        thousands_separator: '.'
+    globals:
+        company:
+            name: '%app.company.name%'
+            phone: '%app.company.phone%'
+            email: '%app.company.email%'
 
 when@test:
     twig:
