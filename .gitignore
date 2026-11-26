@@ -1,13 +1,14 @@
-# Geheimnisse – niemals einchecken (ADR-008, Runbook §3)
+# Geheimnisse dürfen nie eingecheckt werden (ADR-008, Runbook §3).
+# Der Block für das Framework-Bundle wird von Symfony Flex verwaltet.
+###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php
 /.env.*.local
 /config/secrets/prod/prod.decrypt.private.php
-
-# Symfony
 /public/bundles/
 /var/
 /vendor/
+###< symfony/framework-bundle ###
 
 # Backups (Runbook §4: Ablage außerhalb des Repos/Servers)
 *.sql
@@ -24,3 +25,8 @@ Thumbs.db
 
 # Privates Briefing (enthält persönliche Angaben, nicht für das Repo)
 /claude/
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
