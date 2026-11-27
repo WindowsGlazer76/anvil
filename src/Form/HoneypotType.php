@@ -12,6 +12,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 /**
  * Hidden field that people never see and bots tend to fill in (ADR-007).
  * It is hidden with CSS, not with type="hidden", so simple bots still fill it.
+ *
+ * @extends AbstractType<string|null>
  */
 final class HoneypotType extends AbstractType
 {

@@ -15,6 +15,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Repair or maintenance request with embedded contact form (Changes §8 A).
  * Used by customers and, with the same fields, by the "+" button in the admin area.
+ *
+ * @extends AbstractType<ServiceRequest>
  */
 final class ServiceRequestType extends AbstractType
 {

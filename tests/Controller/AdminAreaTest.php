@@ -86,9 +86,9 @@ final class AdminAreaTest extends WebTestCase
             'service_request[contactForm][email]' => 'ali@example.com',
         ]);
         self::assertResponseRedirects();
-        $requestNumber = (string) $this->connection->fetchOne('SELECT number FROM service_request');
+        $requestNumber = self::fetchString($this->connection, 'SELECT number FROM service_request');
         self::assertStringStartsWith('AN-W-', $requestNumber);
-        self::assertSame(['MANUAL', null], array_values($this->connection->fetchNumeric('SELECT source, ip_address FROM contact_form')));
+        self::assertSame(['MANUAL', null], $this->connection->fetchNumeric('SELECT source, ip_address FROM contact_form'));
 
         // Create the order.
         $this->client->request('GET', '/admin/antraege/'.$requestNumber.'/auftrag');
@@ -98,7 +98,7 @@ final class AdminAreaTest extends WebTestCase
             'order_creation[inboundLabelInvoiceNumber]' => 'INV-IN-1',
         ]);
         self::assertResponseRedirects();
-        $orderNumber = (string) $this->connection->fetchOne('SELECT number FROM service_order');
+        $orderNumber = self::fetchString($this->connection, 'SELECT number FROM service_order');
         self::assertStringStartsWith('AU-W-', $orderNumber);
         self::assertSame('79.50', $this->connection->fetchOne('SELECT estimated_price FROM service_order'));
 
@@ -110,7 +110,7 @@ final class AdminAreaTest extends WebTestCase
             'order_completion[returnLabelInvoiceNumber]' => 'INV-OUT-1',
         ]);
         self::assertResponseRedirects();
-        $completionNumber = (string) $this->connection->fetchOne('SELECT number FROM order_completion');
+        $completionNumber = self::fetchString($this->connection, 'SELECT number FROM order_completion');
         self::assertStringStartsWith('AA-', $completionNumber);
         self::assertSame('COMPLETED', $this->connection->fetchOne('SELECT status FROM service_order'));
 
@@ -122,7 +122,7 @@ final class AdminAreaTest extends WebTestCase
         self::assertSame('OPEN', $this->connection->fetchOne('SELECT status FROM service_order'));
 
         // Detail pages and the dashboard render with data.
-        $contactNumber = (string) $this->connection->fetchOne('SELECT number FROM contact_form');
+        $contactNumber = self::fetchString($this->connection, 'SELECT number FROM contact_form');
         foreach ([
             '/admin',
             '/admin/antraege',

@@ -11,6 +11,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * Standalone contact form on /kontakt: the message is required (Changes §5).
+ *
+ * @extends AbstractType<ContactForm>
  */
 final class ContactPageType extends AbstractType
 {

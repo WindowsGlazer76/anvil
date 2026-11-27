@@ -1,0 +1,110 @@
+# Continuous integration for Anvil (ADR-017).
+# Runs the same checks as "composer ci" locally, split into two parallel jobs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_VERSION: '8.4'
+  PHP_EXTENSIONS: intl, pdo_pgsql, zip
+  PHP_INI: date.timezone=UTC, memory_limit=1G
+
+jobs:
+  quality:
+    name: Code quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          ini-values: ${{ env.PHP_INI }}
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Code style (PHP-CS-Fixer)
+        run: composer cs
+
+      - name: Static analysis (PHPStan, level max)
+        run: composer stan
+
+      - name: Lint (composer.json, container, YAML, Twig, translations)
+        run: composer lint
+
+      - name: Known vulnerabilities in dependencies
+        run: composer audit
+
+  tests:
+    name: Tests (PostgreSQL 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: anvil
+          POSTGRES_USER: anvil
+          POSTGRES_PASSWORD: anvil
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U anvil -d anvil"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # CI-only throwaway database, not a secret.
+      DATABASE_URL: postgresql://anvil:anvil@127.0.0.1:5432/anvil?serverVersion=17&charset=utf8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          ini-values: ${{ env.PHP_INI }}
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Create test database and run migrations
+        run: |
+          php bin/console --env=test doctrine:database:create --if-not-exists
+          php bin/console --env=test doctrine:migrations:migrate --no-interaction
+
+      - name: Migrations match the entity mapping
+        run: php bin/console --env=test doctrine:schema:validate
+
+      - name: Tests (PHPUnit)
+        run: composer test

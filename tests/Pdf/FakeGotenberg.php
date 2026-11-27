@@ -50,15 +50,21 @@ final class FakeGotenberg
 
         $content = '';
         if ($body instanceof \Closure) {
-            while ('' !== $chunk = $body(16384)) {
+            while (\is_string($chunk = $body(16384)) && '' !== $chunk) {
                 $content .= $chunk;
             }
 
             return $content;
         }
 
+        if (!is_iterable($body)) {
+            throw new \InvalidArgumentException('Unsupported request body.');
+        }
+
         foreach ($body as $chunk) {
-            $content .= $chunk;
+            if (\is_string($chunk)) {
+                $content .= $chunk;
+            }
         }
 
         return $content;

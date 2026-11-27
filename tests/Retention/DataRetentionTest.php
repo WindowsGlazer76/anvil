@@ -90,17 +90,18 @@ final class DataRetentionTest extends KernelTestCase
     {
         $this->insertContactForm('KF-OLD', daysAgo: 400, ip: '198.51.100.1');
 
+        self::assertNotNull(self::$kernel);
         $tester = new CommandTester((new Application(self::$kernel))->find('app:cleanup-expired-data'));
 
         $tester->execute(['--dry-run' => true]);
         $tester->assertCommandIsSuccessful();
         self::assertStringContainsString('dry run', $tester->getDisplay());
-        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM contact_form'));
+        self::assertSame(1, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM contact_form'));
 
         $tester->execute([]);
         $tester->assertCommandIsSuccessful();
         self::assertStringContainsString('Expired data cleaned up', $tester->getDisplay());
-        self::assertSame(0, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM contact_form'));
+        self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM contact_form'));
     }
 
     /**
@@ -133,7 +134,7 @@ final class DataRetentionTest extends KernelTestCase
 
     private function insertContactForm(string $number, int $daysAgo, ?string $ip): int
     {
-        return (int) $this->connection->fetchOne(
+        return self::fetchInt($this->connection,
             "INSERT INTO contact_form (number, first_name, last_name, street, postal_code, city, country, mobile_phone, email, source, ip_address, created_at)
              VALUES (:number, 'Test', 'Person', 'Weg 1', '12345', 'Ort', 'Land', '0170 0000000', 'test@example.com', 'WEB', :ip, :created)
              RETURNING id",
@@ -143,7 +144,7 @@ final class DataRetentionTest extends KernelTestCase
 
     private function insertRequest(string $number, string $status, int $contactFormId, int $daysAgo): int
     {
-        return (int) $this->connection->fetchOne(
+        return self::fetchInt($this->connection,
             "INSERT INTO service_request (number, type, device, description, status, created_at, contact_form_id)
              VALUES (:number, 'REPAIR', 'Gerät', 'Beschreibung', :status, :created, :contact)
              RETURNING id",
@@ -153,6 +154,6 @@ final class DataRetentionTest extends KernelTestCase
 
     private function ago(int $days): string
     {
-        return $this->now->modify(sprintf('-%d days', $days))->format(\DateTimeInterface::ATOM);
+        return $this->now->modify(\sprintf('-%d days', $days))->format(\DateTimeInterface::ATOM);
     }
 }

@@ -26,13 +26,15 @@ class ContactFormRepository extends ServiceEntityRepository
 
     public function findOneByNumber(string $number): ?ContactForm
     {
-        return $this->createQueryBuilder('c')
+        $contactForm = $this->createQueryBuilder('c')
             ->addSelect('r')
             ->leftJoin('c.serviceRequest', 'r')
             ->andWhere('c.number = :number')
             ->setParameter('number', $number)
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $contactForm instanceof ContactForm ? $contactForm : null;
     }
 
     /**
@@ -67,6 +69,10 @@ class ContactFormRepository extends ServiceEntityRepository
             ->leftJoin('c.serviceRequest', 'r')
             ->getQuery()
             ->getSingleResult();
+
+        if (!\is_array($row) || !is_numeric($row['total'] ?? null) || !is_numeric($row['withContext'] ?? null)) {
+            throw new \UnexpectedValueException('Unexpected result of the contact form count query.');
+        }
 
         return [
             'with' => (int) $row['withContext'],

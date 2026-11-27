@@ -25,6 +25,32 @@ trait ResetsDatabase
         );
     }
 
+    /**
+     * Single numeric value of a query, e.g. a COUNT(*).
+     *
+     * @param array<string, mixed> $params
+     */
+    protected static function fetchInt(Connection $connection, string $sql, array $params = []): int
+    {
+        $value = $connection->fetchOne($sql, $params);
+        self::assertIsNumeric($value, $sql);
+
+        return (int) $value;
+    }
+
+    /**
+     * Single string value of a query, e.g. a number column.
+     *
+     * @param array<string, mixed> $params
+     */
+    protected static function fetchString(Connection $connection, string $sql, array $params = []): string
+    {
+        $value = $connection->fetchOne($sql, $params);
+        self::assertIsString($value, $sql);
+
+        return $value;
+    }
+
     protected static function resetDatabase(Connection $connection): void
     {
         $connection->executeStatement(

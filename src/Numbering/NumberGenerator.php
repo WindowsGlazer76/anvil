@@ -64,6 +64,10 @@ final class NumberGenerator
             throw new NumberRangeExhaustedException($prefix, $localDate);
         }
 
-        return sprintf('%s-%s%04d', $prefix, $localDate->format('Ymd'), (int) $value);
+        if (!is_numeric($value)) {
+            throw new \UnexpectedValueException('The number counter returned a non-numeric value.');
+        }
+
+        return \sprintf('%s-%s%04d', $prefix, $localDate->format('Ymd'), (int) $value);
     }
 }

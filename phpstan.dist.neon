@@ -1,0 +1,28 @@
+# Static analysis for Anvil (ADR-017), checked in CI: composer stan
+parameters:
+    level: max
+    paths:
+        - config/
+        - src/
+        - tests/
+    excludePaths:
+        - config/reference.php
+    tmpDir: var/cache/phpstan
+
+    # Symfony extension: knows the real service container (types of get(), parameters …).
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+
+    # Doctrine extension: checks DQL, repository calls and entity mappings.
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
+        # Entities are bound to forms: required fields are null until validation has
+        # run (Assert\NotBlank), so "?string" on a NOT NULL column is intended.
+        allowNullablePropertyForRequiredField: true
+
+    ignoreErrors:
+        # NumberCounter only exists so that Doctrine Migrations manages the table;
+        # it is written by NumberGenerator with SQL, never through the ORM (ADR-005).
+        -
+            identifier: property.onlyRead
+            path: src/Entity/NumberCounter.php

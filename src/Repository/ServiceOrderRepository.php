@@ -57,18 +57,10 @@ class ServiceOrderRepository extends ServiceEntityRepository
      */
     public function countByStatus(): array
     {
-        $rows = $this->createQueryBuilder('o')
+        return StatusCounts::fromRows($this->createQueryBuilder('o')
             ->select('o.status AS status, COUNT(o.id) AS total')
             ->groupBy('o.status')
             ->getQuery()
-            ->getArrayResult();
-
-        $counts = [];
-        foreach ($rows as $row) {
-            $status = $row['status'] instanceof \BackedEnum ? $row['status']->value : (string) $row['status'];
-            $counts[$status] = (int) $row['total'];
-        }
-
-        return $counts;
+            ->getArrayResult());
     }
 }

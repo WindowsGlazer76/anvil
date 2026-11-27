@@ -1,5 +1,7 @@
 # Anvil
 
+[![CI](https://github.com/WindowsGlazer76/anvil/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WindowsGlazer76/anvil/actions/workflows/ci.yml)
+
 > **Demo-Projekt.** Anvil hat keinen echten Betreiber. Bitte keine echten personenbezogenen Daten eingeben.
 
 Anvil ist ein Webservice für Reparatur- und Wartungsaufträge an Haushalts- und Unterhaltungselektronik. Kunden stellen ohne Konto Anträge, die Firma macht im geschützten Bereich daraus Aufträge und Auftragsabschlüsse.
@@ -57,6 +59,17 @@ docker compose exec php bin/console --env=test doctrine:database:create --if-not
 docker compose exec php bin/console --env=test doctrine:migrations:migrate --no-interaction
 docker compose exec php bin/phpunit
 ```
+
+### Codequalität
+
+Dieselben Prüfungen wie in der GitHub-Actions-Pipeline:
+
+```bash
+docker compose exec php composer ci       # alles: Code-Stil, PHPStan, Lint, Tests
+docker compose exec php composer cs:fix   # Code-Stil automatisch korrigieren
+```
+
+Einzeln: `composer cs` (PHP-CS-Fixer), `composer stan` (PHPStan, Stufe max), `composer lint`, `composer test`.
 
 ## Funktionen
 

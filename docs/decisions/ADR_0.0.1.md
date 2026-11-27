@@ -223,6 +223,28 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-27
 
 ---
 
+## ADR-017 – Codequalität und Continuous Integration
+
+**Kontext:** Das Repo ist ein Portfolio-Projekt. Jede Änderung soll automatisch geprüft werden, und die Prüfungen sollen lokal genauso laufen wie auf GitHub.
+
+**Entscheidung:**
+- **Code-Stil:** PHP-CS-Fixer mit dem Symfony-Regelwerk inklusive der „riskanten“ Regeln und `declare(strict_types=1)` in jeder Datei (`.php-cs-fixer.dist.php`).
+- **Statische Analyse:** PHPStan auf der strengsten Stufe (`max`) mit den Erweiterungen für Symfony (kennt den echten Service-Container), Doctrine (prüft DQL und Mappings) und PHPUnit (`phpstan.dist.neon`). Skeleton-Dateien von Symfony (`bin/`, `public/`) werden nicht analysiert.
+- **Bewusste Ausnahmen, jeweils mit Begründung in der Konfiguration:**
+  - Entity-Felder dürfen `?string` sein, obwohl die Spalte `NOT NULL` ist. Sie werden über Formulare befüllt und sind bis zur Validierung leer.
+  - `NumberCounter` wird nie über das ORM geschrieben (ADR-005).
+- **Lint:** `composer.json` (inklusive Abgleich mit `composer.lock`), Service-Container, YAML, Twig und Übersetzungen.
+- **Ergebnisse aus der Datenbank** werden nicht ungeprüft umgewandelt, sondern vorher auf ihren Typ geprüft (z. B. `App\Repository\StatusCounts`, Test-Helfer `fetchInt()`/`fetchString()`).
+- **Composer-Skripte** als einzige Quelle der Prüfbefehle: `composer cs`, `cs:fix`, `stan`, `lint`, `test` und `composer ci` für alles zusammen.
+- **GitHub Actions** (`.github/workflows/ci.yml`) bei jedem Push auf `main`, bei Pull Requests und von Hand. Zwei parallele Jobs:
+  - *Code quality:* Stil, PHPStan, Lint und `composer audit` (bekannte Sicherheitslücken in Abhängigkeiten).
+  - *Tests:* echte PostgreSQL 17 als Service-Container, Migrationen ausführen, `doctrine:schema:validate` (Migrationen passen zum Mapping), PHPUnit. Gotenberg wird in Tests gefälscht (ADR-016) und braucht in der CI keinen Dienst.
+- Der Workflow darf nur lesen (`permissions: contents: read`). Ein neuer Push bricht den noch laufenden Lauf derselben Branch ab.
+
+**Konsequenzen:** Fehler fallen vor dem Merge auf, das README zeigt den Status als Badge. Die strenge PHPStan-Stufe zwingt zu sauberen Typen, kostet aber bei neuem Code etwas Mehraufwand.
+
+---
+
 ## Offene architektonische Punkte
 
 - **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).

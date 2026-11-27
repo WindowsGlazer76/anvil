@@ -56,26 +56,10 @@ class ServiceRequestRepository extends ServiceEntityRepository
      */
     public function countByStatus(): array
     {
-        return $this->groupCount('r', 'r.status');
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private function groupCount(string $alias, string $field): array
-    {
-        $rows = $this->createQueryBuilder($alias)
-            ->select($field.' AS status, COUNT('.$alias.'.id) AS total')
-            ->groupBy($field)
+        return StatusCounts::fromRows($this->createQueryBuilder('r')
+            ->select('r.status AS status, COUNT(r.id) AS total')
+            ->groupBy('r.status')
             ->getQuery()
-            ->getArrayResult();
-
-        $counts = [];
-        foreach ($rows as $row) {
-            $status = $row['status'] instanceof \BackedEnum ? $row['status']->value : (string) $row['status'];
-            $counts[$status] = (int) $row['total'];
-        }
-
-        return $counts;
+            ->getArrayResult());
     }
 }

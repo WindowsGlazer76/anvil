@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -87,7 +88,10 @@ final class FixController extends AbstractController
     #[Route('/bestaetigung', name: 'confirmation', methods: ['GET'])]
     public function confirmation(Request $request): Response
     {
-        $submission = $request->getSession()->getFlashBag()->get(self::FLASH_SUBMISSION)[0] ?? null;
+        $session = $request->getSession();
+        $submission = $session instanceof FlashBagAwareSessionInterface
+            ? ($session->getFlashBag()->get(self::FLASH_SUBMISSION)[0] ?? null)
+            : null;
 
         if (!\is_array($submission)) {
             return $this->redirectToRoute('fix');

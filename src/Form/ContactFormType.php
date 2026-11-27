@@ -15,6 +15,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * Contact data, used standalone on /kontakt and embedded in the request forms.
+ *
+ * @extends AbstractType<ContactForm>
  */
 final class ContactFormType extends AbstractType
 {

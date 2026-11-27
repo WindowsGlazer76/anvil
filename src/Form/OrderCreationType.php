@@ -11,6 +11,11 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * Input for "Auftrag erstellen" (Changes §8 B).
+ *
+ * @extends AbstractType<OrderCreationData>
+ */
 final class OrderCreationType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

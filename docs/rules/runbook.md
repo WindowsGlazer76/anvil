@@ -2,7 +2,7 @@
 
 Dieses Runbook sammelt verbindliche Regeln und Verhaltensweisen für die Entwicklung von Anvil. Es wird im Laufe der Zeit erweitert. Code, Bezeichner und Dateinamen sind englisch, Fließtext ist deutsch.
 
-Stand: 2026-11-21
+Stand: 2026-11-27
 
 ---
 
@@ -53,6 +53,15 @@ Für jeden Release werden zwei Dokumentationsdateien geführt:
 
 - Anvil ist ein Demo-Projekt ohne echten Betreiber. In Formulare gehören keine echten personenbezogenen Daten.
 - Das Projekt wird sichtbar als Demo gekennzeichnet (README und Oberfläche).
+
+---
+
+## 6. Qualitätsprüfung vor dem Push
+
+- Vor jedem Push läuft lokal `docker compose exec php composer ci` (Code-Stil, PHPStan, Lint, Tests). Code-Stil-Fehler behebt `composer cs:fix`.
+- Die GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) muss grün sein. Ein roter Lauf auf `main` wird sofort behoben, bevor weitere Änderungen dazukommen.
+- Neuer Code kommt mit Tests. PHPStan-Fehler werden behoben, nicht stummgeschaltet; eine Ausnahme in `phpstan.dist.neon` braucht eine Begründung im Kommentar.
+- Details: `ADR_<version>.md`, ADR-017.
 
 ---
 

@@ -47,7 +47,7 @@ enum RequestType: string
             }
         }
 
-        throw new \ValueError(sprintf('Unknown request type slug "%s".', $slug));
+        throw new \ValueError(\sprintf('Unknown request type slug "%s".', $slug));
     }
 
     public function translationKey(): string

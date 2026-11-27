@@ -43,12 +43,12 @@ final class DocumentRenderer
 
     public static function orderFilename(ServiceOrder $order): string
     {
-        return sprintf('Auftrag_%s.pdf', $order->getNumber());
+        return \sprintf('Auftrag_%s.pdf', $order->getNumber());
     }
 
     public static function completionFilename(OrderCompletion $completion): string
     {
-        return sprintf('Auftragsabschluss_%s.pdf', $completion->getNumber());
+        return \sprintf('Auftragsabschluss_%s.pdf', $completion->getNumber());
     }
 
     private function footerHtml(string $documentNumber): string

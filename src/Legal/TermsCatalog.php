@@ -34,7 +34,7 @@ final class TermsCatalog
         $inForce = array_filter($this->versions(), static fn (string $version): bool => $version <= $today);
 
         if ([] === $inForce) {
-            throw new \LogicException(sprintf('No terms version is in force on %s.', $today));
+            throw new \LogicException(\sprintf('No terms version is in force on %s.', $today));
         }
 
         return max($inForce);
@@ -48,10 +48,10 @@ final class TermsCatalog
     public function templateFor(string $version): string
     {
         if (!$this->exists($version)) {
-            throw new \InvalidArgumentException(sprintf('Unknown terms version "%s".', $version));
+            throw new \InvalidArgumentException(\sprintf('Unknown terms version "%s".', $version));
         }
 
-        return sprintf('legal/terms/%s.html.twig', $version);
+        return \sprintf('legal/terms/%s.html.twig', $version);
     }
 
     /**

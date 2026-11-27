@@ -67,7 +67,7 @@ final class PublicAreaTest extends WebTestCase
         self::assertSelectorTextContains('.details--numbers', 'AN-R-');
         self::assertSelectorTextContains('.details--numbers', 'KF-');
 
-        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM service_request WHERE type = 'REPAIR' AND status = 'OPEN'"));
+        self::assertSame(1, self::fetchInt($this->connection, "SELECT COUNT(*) FROM service_request WHERE type = 'REPAIR' AND status = 'OPEN'"));
         self::assertSame('WEB', $this->connection->fetchOne('SELECT source FROM contact_form'));
     }
 
@@ -88,7 +88,7 @@ final class PublicAreaTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorExists('.field--invalid');
-        self::assertSame(0, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM service_request'));
+        self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM service_request'));
     }
 
     public function testFilledHoneypotIsRejected(): void
@@ -100,7 +100,7 @@ final class PublicAreaTest extends WebTestCase
         $this->client->submitForm('Antrag absenden', $fields);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(0, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM service_request'));
+        self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM service_request'));
     }
 
     public function testContactPageRequiresAMessage(): void
@@ -118,8 +118,8 @@ final class PublicAreaTest extends WebTestCase
         $this->client->submitForm('Nachricht senden', $fields);
         self::assertResponseRedirects('/bestaetigung');
 
-        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM contact_form'));
-        self::assertSame(0, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM service_request'));
+        self::assertSame(1, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM contact_form'));
+        self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM service_request'));
     }
 
     /**
