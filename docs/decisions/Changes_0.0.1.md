@@ -101,7 +101,7 @@ In den Listen erscheint jeder Eintrag mit seiner Nummer (Antrags-, Auftrags- bzw
 
 ## 11. Aufbewahrung und Löschung
 
-Ein täglicher Command (`app:cleanup-expired-data`, per Cron) setzt die Fristen ab `created_at` um:
+Ein täglicher Command (`app:cleanup-expired-data`) setzt die Fristen ab `created_at` um. Er läuft jede Nacht um 3 Uhr (Winterzeit) bzw. 4 Uhr (Sommerzeit) im Cron-Container, technisch siehe `ADR_0.0.1.md`, ADR-015. Gerechnet wird ab dem genauen Zeitpunkt: „nach 7 Tagen“ heißt älter als 7 × 24 Stunden.
 
 | Daten | Regel |
 |---|---|

@@ -30,7 +30,7 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-26
 
 **Kontext:** Das Projekt soll in Bewerbungen vorführbar sein und mit wenig Aufwand starten.
 
-**Entscheidung:** Drei Dienste in Docker Compose: `nginx`, `php` (PHP-FPM), `db` (PostgreSQL).
+**Entscheidung:** Drei Dienste in Docker Compose: `nginx`, `php` (PHP-FPM), `db` (PostgreSQL). Ergänzt am 2026-11-27 um einen vierten Dienst `cron` für zeitgesteuerte Aufgaben (ADR-015).
 
 **Konsequenzen:** Start mit einem Befehl, der NGINX-Betrieb ist von Anfang an abgedeckt und reproduzierbar.
 
@@ -175,13 +175,32 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-26
 
 ---
 
+## ADR-015 – Zeitgesteuerte Aufgaben im eigenen Cron-Container
+
+**Kontext:** Die Löschfristen (Changes §11) müssen täglich umgesetzt werden. Docker Compose hatte keinen Dienst dafür.
+
+**Entscheidung:**
+- Eigener Dienst `cron` in `compose.yaml`. Er nutzt dasselbe Image und denselben Code wie `php`, startet aber busybox `crond` statt PHP-FPM. Ein Prozess pro Container bleibt gewahrt.
+- Die Jobs stehen in `docker/cron/crontab`. `docker/cron/entrypoint.sh` installiert die Crontab und sichert die Container-Umgebung (`DATABASE_URL` …) in `/run/anvil-cron.env`, nur für root lesbar. Der Grund: `crond` startet Jobs ohne Umgebungsvariablen.
+- Ausgaben der Jobs landen im Container-Log (`docker compose logs cron`).
+- Zeiten in der Crontab sind UTC. Der Cleanup läuft um 02:00 UTC, also nachts um 3 bzw. 4 Uhr deutscher Zeit.
+- Die Jobs laufen als root, genau wie `docker compose exec php …`. Für einen echten Linux-Server müssten Jobs und PHP-FPM unter demselben Benutzer laufen, damit es keine Rechteprobleme in `var/` gibt (offener Punkt).
+- Verworfen: Cron im `php`-Container (zwei Prozesse in einem Container) und Symfony Scheduler (braucht einen dauerhaft laufenden Messenger-Worker, mehr Aufwand für eine einzige tägliche Aufgabe).
+
+**Umsetzung der Löschfristen:** `App\Retention\DataRetention` setzt die Regeln mit drei SQL-Anweisungen in einer Transaktion um. Unbearbeitete Anträge werden über ihr Kontaktformular gelöscht, der Antrag folgt per `ON DELETE CASCADE` (ADR-004). Der Command `app:cleanup-expired-data` ruft das auf. Mit `--dry-run` führt er dieselben Anweisungen aus und rollt sie zurück, die angezeigten Zahlen sind also exakt.
+
+**Konsequenzen:** Ein Befehl startet alles, Zeitpläne sind versioniert. Weitere Jobs (z. B. Backups) kommen als neue Zeile in die Crontab.
+
+---
+
 ## Offene architektonische Punkte
 
 - Inhalt und genaues Layout der PDF-Dokumente (Auftrag, Auftragsabschluss) sind noch nicht festgelegt.
 - **PDF-Erzeugung:** Bibliothek bzw. Dienst noch offen (z. B. Dompdf, Gotenberg). Noch nicht umgesetzt: Nach „Auftrag erstellen“ bzw. „Auftragsabschluss“ leitet die Anwendung derzeit auf die Detailseite weiter. Vorschlag: Das PDF dort per GET-Link anbieten, jederzeit erneut abrufbar (Post/Redirect/Get bleibt erhalten).
-- **Scheduler für den Cleanup-Command:** Docker Compose (ADR-003) enthält keinen Dienst, der `app:cleanup-expired-data` täglich ausführt. Zu entscheiden: eigener Cron-Container, Cron im `php`-Container oder Symfony Scheduler mit Messenger-Worker.
 - **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).
 - **Backup-Aufbewahrung (ADR-012):** Eine konkrete Aufbewahrungsdauer für `pg_dump`-Backups fehlt noch. Gelöschte Daten (30-Tage-Frist, IP nach 7 Tagen) bleiben sonst in Backups erhalten. Dauer, Rotation und Ablageort festlegen.
-- **Cleanup-Command:** `app:cleanup-expired-data` (Changes §11) ist noch nicht umgesetzt.
+- **Benutzer der Cron-Jobs auf einem Linux-Server (ADR-015):** Jobs und PHP-FPM sollten unter demselben Benutzer laufen, damit keine Rechteprobleme in `var/` entstehen.
 
 **Erledigt am 2026-11-26:** Admin-Passwort-Hash (jetzt ADR-006), IP-Freigabe vs. Vorführbarkeit (ADR-006: kein öffentlicher Demo-Login, IP-Sperre nur im echten Betrieb), Zeitzone (ADR-005, ADR-014: `Europe/Berlin`), Zählerüberlauf (ADR-005).
+
+**Erledigt am 2026-11-27:** Scheduler und Cleanup-Command (ADR-015).

@@ -41,6 +41,15 @@ ADMIN_PASSWORD_HASH='$2y$13$...'
 
 Ohne diesen Eintrag kann sich niemand anmelden.
 
+### Löschfristen und Cron
+
+Der Dienst `cron` führt jede Nacht `app:cleanup-expired-data` aus. Der Befehl entfernt IP-Adressen nach 7 Tagen und löscht unbearbeitete Anträge sowie Kontaktanfragen ohne Antrag nach 30 Tagen. Die Ausgaben stehen in `docker compose logs cron`. Von Hand, zuerst als Probelauf:
+
+```bash
+docker compose exec php bin/console app:cleanup-expired-data --dry-run
+docker compose exec php bin/console app:cleanup-expired-data
+```
+
 ### Tests
 
 ```bash

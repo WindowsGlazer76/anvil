@@ -1,0 +1,10 @@
+# Anvil – scheduled jobs (busybox crond, see docker/cron/entrypoint.sh).
+# Times are UTC (container time zone): 02:00 UTC = 03:00 Berlin in winter, 04:00 in summer.
+#
+# Each job first loads the container environment (crond starts jobs without it)
+# and writes its output to the container log (docker compose logs cron).
+#
+# min hour day month weekday  command
+
+# Retention periods from Changes §11.
+0 2 * * * . /run/anvil-cron.env && cd /var/www/html && php bin/console app:cleanup-expired-data --no-interaction > /proc/1/fd/1 2>&1

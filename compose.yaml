@@ -1,5 +1,10 @@
-# Anvil – lokale Entwicklungsumgebung (ADR-003: nginx, php, db)
+# Anvil – lokale Entwicklungsumgebung (ADR-003: nginx, php, db, cron)
 # Start: docker compose up -d --build  ->  http://localhost:8080
+
+# Shared settings for every service that runs the application code.
+x-app-environment: &app-environment
+  # Nur Entwicklungswerte. Echte Zugangsdaten gehören in .env.local (ADR-008).
+  DATABASE_URL: "postgresql://${POSTGRES_USER:-anvil}:${POSTGRES_PASSWORD:-anvil}@db:5432/${POSTGRES_DB:-anvil}?serverVersion=17&charset=utf8"
 
 services:
   nginx:
@@ -17,12 +22,24 @@ services:
       context: ./docker/php
     volumes:
       - ./:/var/www/html
-    environment:
-      # Nur Entwicklungswerte. Echte Zugangsdaten gehören in .env.local (ADR-008).
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-anvil}:${POSTGRES_PASSWORD:-anvil}@db:5432/${POSTGRES_DB:-anvil}?serverVersion=17&charset=utf8"
+    environment: *app-environment
     depends_on:
       db:
         condition: service_healthy
+
+  # Scheduled jobs (ADR-015). Same image as php, runs busybox crond instead of PHP-FPM.
+  cron:
+    build:
+      context: ./docker/php
+    command: ["sh", "/etc/anvil/entrypoint.sh"]
+    volumes:
+      - ./:/var/www/html
+      - ./docker/cron:/etc/anvil:ro
+    environment: *app-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
   db:
     image: postgres:17-alpine
