@@ -2,7 +2,7 @@
 
 Fachliche und sachliche Festlegungen für den Release **Anvil 0.0.1**. Hält fest, *was* das System tut. Architektonische Entscheidungen stehen in `ADR_0.0.1.md`. Diese Datei wird während der Entwicklung von 0.0.1 fortlaufend aktualisiert und zum Release eingefroren.
 
-Stand: 2026-11-26
+Stand: 2026-11-27
 
 ---
 
@@ -163,6 +163,27 @@ Beide Dokumente sind A4 im Stil eines Geschäftsbriefs: Briefkopf mit Anvil-Logo
 
 **Stornierte Vorgänge:** Das PDF bleibt abrufbar, trägt aber quer über der Seite den Stempel „STORNIERT“.
 
+## 16. Geplante Änderungen am Erscheinungsbild (noch nicht umgesetzt)
+
+Festgelegt am 2026-11-27. Layout und Aufbau von Webseiten und PDFs bleiben wie sie sind, es ändern sich nur Farbe und Logo.
+
+**Akzentfarbe: Orange → Indigo.** Alle Orange-Töne der Webseiten und der PDFs werden durch einen grellen, stark blaulastigen Indigo-Ton ersetzt, samt passender hellerer und dunklerer Abstufungen. Betroffen sind zum Beispiel:
+- das Logo-Feld und die Trennlinie im Briefkopf,
+- die Markierung des aktiven Menüpunkts,
+- der Demo-Hinweis,
+- die Fokus-Rahmen,
+- die Karten auf der Startseite „Fix!“,
+- die Preisfelder in den PDFs.
+
+Der genaue Ton steht noch nicht fest (offener Punkt). Die übrigen Farben (Dunkelblau-Grau der Kopfzeile, Grün/Rot/Blau der Status-Markierungen) sollen zum Indigo passen und werden dabei mit geprüft, auch auf ausreichenden Kontrast.
+
+**Neues Anvil-Logo.** Das Logo zeigt künftig einen detaillierteren Amboss als **Pixelgrafik** im Stil von Blockgrafik-Spielen, angelehnt an die Ambosse aus Minecraft. Es wird eine eigene Zeichnung, keine Kopie der Minecraft-Grafik. Das Logo ersetzt das bisherige einfache Amboss-Symbol überall:
+- in der Titelleiste,
+- im Favicon,
+- im Briefkopf der PDFs.
+
+Technische Umsetzung siehe `ADR_0.0.1.md`, ADR-014.
+
 ---
 
 ## Offene fachliche Punkte
@@ -173,5 +194,7 @@ Beide Dokumente sind A4 im Stil eines Geschäftsbriefs: Briefkopf mit Anvil-Logo
 - **Verwendung der E-Mail-Adresse:** E-Mail ist Pflichtfeld, ihre Verwendung ist aber nicht festgelegt. Zu entscheiden: Bestätigungs- oder Status-Mails an den Kunden, oder nur Kontaktmöglichkeit für die Firma? (Hat Auswirkungen auf die Datenschutzerklärung.) Derzeit werden keine E-Mails verschickt.
 - **Captcha:** Laut `ADR_0.0.1.md` (ADR-007) „optional“. Zu entscheiden, ob es in 0.0.1 kommt und welches (datenschutzfreundlich, z. B. selbst gehostet). Derzeit schützen Rate Limiter, Honeypot und CSRF.
 - **Listen ohne Seitenaufteilung:** Die Listen zeigen derzeit alle Einträge. Für die Demo reicht das; bei vielen Einträgen wäre eine Seitenaufteilung nötig.
+- **Genauer Indigo-Ton (Abschnitt 16):** Der Hex-Wert der neuen Akzentfarbe steht noch nicht fest.
+- **Umsetzung von Farbwechsel und Pixel-Logo (Abschnitt 16):** vorgemerkt für später.
 
 **Entschieden am 2026-11-26:** Datum in den Nummern (Abschnitt 7: deutsche Ortszeit), mehr als 9999 Vorgänge pro Tag (Abschnitt 7: Fehlermeldung), Endpreis (Abschnitt 8 C: Pflichtfeld beim Abschluss), Demo-Zugang (Abschnitt 13: kein öffentlicher Demo-Login).
