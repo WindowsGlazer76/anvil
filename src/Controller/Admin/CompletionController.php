@@ -6,6 +6,8 @@ namespace App\Controller\Admin;
 
 use App\Entity\OrderCompletion;
 use App\Enum\StatusFilter;
+use App\Pdf\DocumentRenderer;
+use App\Pdf\PdfGenerationException;
 use App\Repository\OrderCompletionRepository;
 use App\Workflow\ServiceWorkflow;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -43,6 +45,21 @@ final class CompletionController extends AbstractAdminController
     public function show(#[MapEntity(mapping: ['number' => 'number'])] OrderCompletion $completion): Response
     {
         return $this->render('admin/completion/show.html.twig', ['completion' => $completion]);
+    }
+
+    /**
+     * Completion document for the customer (Changes §8 C).
+     */
+    #[Route('/{number}/pdf', name: 'admin_completion_pdf', methods: ['GET'])]
+    public function pdf(#[MapEntity(mapping: ['number' => 'number'])] OrderCompletion $completion, DocumentRenderer $documents): Response
+    {
+        try {
+            return $this->pdfResponse($documents->completionPdf($completion), DocumentRenderer::completionFilename($completion));
+        } catch (PdfGenerationException) {
+            $this->addFlash('error', 'pdf.error');
+
+            return $this->redirectToRoute('admin_completion_show', ['number' => $completion->getNumber()]);
+        }
     }
 
     #[Route('/{number}/storno', name: 'admin_completion_cancel', methods: ['POST'])]

@@ -165,6 +165,7 @@ legal:
     terms:
         headline: Allgemeine Geschäftsbedingungen
         version: 'Gültig ab %version%'
+        outdated: 'Dies ist eine ältere Fassung, sie gilt für Aufträge aus ihrem Gültigkeitszeitraum. <a href="%current_url%">Zur aktuellen Fassung</a>'
 
 customers:
     filter:
@@ -181,8 +182,8 @@ list:
 
 flash:
     request_created: 'Antrag %number% wurde angelegt.'
-    order_created: 'Auftrag %number% wurde erstellt.'
-    completion_created: 'Auftragsabschluss %number% wurde erstellt.'
+    order_created: 'Auftrag %number% wurde erstellt. Das Auftrags-PDF können Sie jetzt herunterladen.'
+    completion_created: 'Auftragsabschluss %number% wurde erstellt. Das Abschluss-PDF können Sie jetzt herunterladen.'
     request_cancelled: 'Antrag %number% wurde storniert.'
     order_cancelled: 'Auftrag %number% wurde storniert, der Antrag ist wieder offen.'
     completion_cancelled: 'Auftragsabschluss %number% wurde storniert, der Auftrag ist wieder offen.'
@@ -245,3 +246,44 @@ admin:
         documents: Zugehörige Dokumente
         ip: IP-Adresse
         ip_none: keine
+
+pdf:
+    page: Seite
+    cancelled_stamp: STORNIERT
+    demo_note: 'Demo-Dokument aus dem Portfolio-Projekt Anvil. Es handelt sich nicht um einen echten Auftrag.'
+    salutation: 'Guten Tag %name%,'
+    download: PDF herunterladen
+    error: 'Das PDF konnte gerade nicht erzeugt werden. Bitte versuchen Sie es in einem Moment erneut.'
+    work:
+        repair: Reparatur
+        maintenance: Wartung
+    info:
+        order_number: Auftragsnummer
+        completion_number: Abschlussnummer
+        request_number: Antragsnummer
+        customer_number: Kontaktformular
+        date: Datum
+    section:
+        device: Gerät
+        costs: Kosten
+        next_steps: So geht es weiter
+        consent: Auftrag und Unterschrift
+        return_shipping: Rückversand
+    order:
+        intro: 'vielen Dank für Ihren Antrag %request%. Gerne übernehmen wir die %work% Ihres Geräts zu den folgenden Bedingungen.'
+        price_note: 'Voraussichtlicher Preis laut Kostenvoranschlag. Den endgültigen Preis finden Sie im Auftragsabschluss.'
+        step_sign: 'Dieses Dokument ausdrucken, unten unterschreiben und dem Paket beilegen.'
+        step_ship: 'Gerät sicher verpacken und mit dem Einsendelabel verschicken. Sendungsnummer:'
+        step_return: 'Nach der %work% schicken wir Ihnen das Gerät zusammen mit dem Auftragsabschluss zurück.'
+        consent_order: 'Hiermit beauftrage ich %company% mit der oben beschriebenen %work% (Auftrag %number%).'
+        consent_terms: 'Ich habe die Allgemeinen Geschäftsbedingungen in der Fassung vom %version% gelesen und stimme ihnen zu. Abrufbar unter:'
+    signature:
+        place_date: Ort, Datum
+        customer: Unterschrift Auftraggeber/in
+    completion:
+        not_an_invoice: 'Dieses Dokument ist keine Rechnung.'
+        intro: 'Ihr Auftrag %order% ist abgeschlossen. Wir haben die %work% durchgeführt, Ihr Gerät ist auf dem Rückweg zu Ihnen.'
+        order_date: Auftrag vom
+        price_note: 'Der Endpreis ist der tatsächlich angefallene Betrag.'
+        tracking: Sendungsnummer
+        closing: 'Vielen Dank für Ihr Vertrauen. Bei Fragen erreichen Sie uns jederzeit unter den oben genannten Kontaktdaten.'

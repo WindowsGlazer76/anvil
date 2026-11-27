@@ -1,0 +1,65 @@
+{#
+    Order completion document (Changes §8 C). Goes back to the customer with the device.
+    It is not an invoice (Changes §7). Internal data such as the label invoice number is left out.
+#}
+{% extends 'pdf/_base.html.twig' %}
+
+{% set order = completion.serviceOrder %}
+{% set request = order.serviceRequest %}
+{% set contactForm = request.contactForm %}
+{% set cancelled = completion.status.value == 'CANCELLED' %}
+{% set workKey = 'pdf.work.' ~ order.type.value|lower %}
+
+{% block title %}{{ 'admin.completions.single'|trans }} {{ completion.number }}{% endblock %}
+
+{% block info %}
+    <tr><th>{{ 'pdf.info.completion_number'|trans }}</th><td>{{ completion.number }}</td></tr>
+    <tr><th>{{ 'pdf.info.date'|trans }}</th><td>{{ completion.createdAt|date('d.m.Y') }}</td></tr>
+    <tr><th>{{ 'pdf.info.order_number'|trans }}</th><td>{{ order.number }}</td></tr>
+    <tr><th>{{ 'pdf.info.request_number'|trans }}</th><td>{{ request.number }}</td></tr>
+    <tr><th>{{ 'pdf.info.customer_number'|trans }}</th><td>{{ contactForm.number }}</td></tr>
+{% endblock %}
+
+{% block content %}
+    <h1 class="doc-title">{{ 'admin.completions.single'|trans }}<span class="number">{{ completion.number }}</span></h1>
+    <p class="doc-subtitle">{{ 'pdf.completion.not_an_invoice'|trans }}</p>
+
+    <div class="intro">
+        <p>{{ 'pdf.salutation'|trans({'%name%': contactForm.fullName}) }}</p>
+        <p>{{ 'pdf.completion.intro'|trans({'%order%': order.number, '%work%': workKey|trans}) }}</p>
+    </div>
+
+    <section class="section">
+        <h2 class="section__title">{{ 'pdf.section.device'|trans }}</h2>
+        <table class="facts">
+            <tr><th>{{ 'request.device'|trans }}</th><td>{{ request.device }}</td></tr>
+            <tr><th>{{ ('request.description_' ~ order.type.value|lower)|trans }}</th><td>{{ request.description }}</td></tr>
+            <tr><th>{{ 'pdf.completion.order_date'|trans }}</th><td>{{ order.createdAt|date('d.m.Y') }}</td></tr>
+        </table>
+    </section>
+
+    <section class="section">
+        <h2 class="section__title">{{ 'pdf.section.costs'|trans }}</h2>
+        <div class="amount amount--muted">
+            <span class="amount__label">{{ 'order.estimated_price'|trans }}</span>
+            <span class="amount__value">{{ order.estimatedPrice|number_format }} €</span>
+        </div>
+        <div class="amount">
+            <span class="amount__label">{{ 'completion.final_price'|trans }}</span>
+            <span class="amount__value">{{ completion.finalPrice|number_format }} €</span>
+        </div>
+        <p class="note">{{ 'pdf.completion.price_note'|trans }}</p>
+    </section>
+
+    <section class="section">
+        <h2 class="section__title">{{ 'pdf.section.return_shipping'|trans }}</h2>
+        <table class="facts">
+            <tr><th>{{ 'pdf.completion.tracking'|trans }}</th><td class="mono">{{ completion.returnTrackingNumber }}</td></tr>
+        </table>
+    </section>
+
+    <div class="intro">
+        <p>{{ 'pdf.completion.closing'|trans }}</p>
+        <p><strong>{{ company.name }}</strong></p>
+    </div>
+{% endblock %}

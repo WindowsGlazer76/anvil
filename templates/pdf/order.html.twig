@@ -1,0 +1,71 @@
+{#
+    Order document (Changes §8 B). Sent to the customer, who signs it and puts it into
+    the parcel, so everything including the signature must fit on one page.
+    Internal data (label invoice number, IP address, source) is left out.
+#}
+{% extends 'pdf/_base.html.twig' %}
+
+{% set request = order.serviceRequest %}
+{% set contactForm = request.contactForm %}
+{% set cancelled = order.status.value == 'CANCELLED' %}
+{% set workKey = 'pdf.work.' ~ order.type.value|lower %}
+
+{% block title %}{{ ('order_type.' ~ order.type.value|lower)|trans }} {{ order.number }}{% endblock %}
+
+{% block info %}
+    <tr><th>{{ 'pdf.info.order_number'|trans }}</th><td>{{ order.number }}</td></tr>
+    <tr><th>{{ 'pdf.info.date'|trans }}</th><td>{{ order.createdAt|date('d.m.Y') }}</td></tr>
+    <tr><th>{{ 'pdf.info.request_number'|trans }}</th><td>{{ request.number }}</td></tr>
+    <tr><th>{{ 'pdf.info.customer_number'|trans }}</th><td>{{ contactForm.number }}</td></tr>
+{% endblock %}
+
+{% block content %}
+    <h1 class="doc-title">{{ ('order_type.' ~ order.type.value|lower)|trans }}<span class="number">{{ order.number }}</span></h1>
+
+    <div class="intro">
+        <p>{{ 'pdf.salutation'|trans({'%name%': contactForm.fullName}) }}</p>
+        <p>{{ 'pdf.order.intro'|trans({'%request%': request.number, '%work%': workKey|trans}) }}</p>
+    </div>
+
+    <div class="columns">
+        <section class="section">
+            <h2 class="section__title">{{ 'pdf.section.device'|trans }}</h2>
+            <table class="facts">
+                <tr><th>{{ 'request.device'|trans }}</th><td>{{ request.device }}</td></tr>
+                <tr><th>{{ 'request.description'|trans }}</th><td>{{ request.description }}</td></tr>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2 class="section__title">{{ 'pdf.section.costs'|trans }}</h2>
+            <div class="amount">
+                <span class="amount__label">{{ 'order.estimated_price'|trans }}</span>
+                <span class="amount__value nowrap">{{ order.estimatedPrice|number_format }} €</span>
+            </div>
+            <p class="note">{{ 'pdf.order.price_note'|trans }}</p>
+        </section>
+    </div>
+
+    <section class="section">
+        <h2 class="section__title">{{ 'pdf.section.next_steps'|trans }}</h2>
+        <ol class="steps">
+            <li>{{ 'pdf.order.step_sign'|trans }}</li>
+            <li>{{ 'pdf.order.step_ship'|trans }} <span class="mono nowrap">{{ order.inboundTrackingNumber }}</span></li>
+            <li>{{ 'pdf.order.step_return'|trans({'%work%': workKey|trans}) }}</li>
+        </ol>
+    </section>
+
+    {# Signature and consent to the terms of this order's version (ADR-009). #}
+    <section class="section consent">
+        <h2 class="section__title">{{ 'pdf.section.consent'|trans }}</h2>
+        <p>{{ 'pdf.order.consent_order'|trans({'%company%': company.name, '%work%': workKey|trans, '%number%': order.number})|e|replace({(order.number): '<span class="nowrap">' ~ order.number ~ '</span>'})|raw }}</p>
+        <p>
+            {{ 'pdf.order.consent_terms'|trans({'%version%': order.termsVersion|date('d.m.Y')}) }}
+            <span class="mono nowrap">{{ url('legal_terms_version', {version: order.termsVersion}) }}</span>
+        </p>
+        <div class="signatures">
+            <div class="signature">{{ 'pdf.signature.place_date'|trans }}</div>
+            <div class="signature">{{ 'pdf.signature.customer'|trans }}</div>
+        </div>
+    </section>
+{% endblock %}

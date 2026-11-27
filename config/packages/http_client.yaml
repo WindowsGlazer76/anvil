@@ -1,0 +1,13 @@
+framework:
+    http_client:
+        scoped_clients:
+            # Client for the Gotenberg PDF service (ADR-016), autowired as $gotenbergClient.
+            gotenberg.client:
+                base_uri: '%env(GOTENBERG_URL)%'
+                timeout: 30
+
+when@test:
+    framework:
+        http_client:
+            # Tests never call the real Gotenberg service.
+            mock_response_factory: App\Tests\Pdf\FakeGotenberg

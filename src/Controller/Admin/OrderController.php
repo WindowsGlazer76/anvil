@@ -9,6 +9,8 @@ use App\Enum\StatusFilter;
 use App\Form\Data\OrderCompletionData;
 use App\Form\OrderCompletionType;
 use App\Numbering\NumberRangeExhaustedException;
+use App\Pdf\DocumentRenderer;
+use App\Pdf\PdfGenerationException;
 use App\Repository\ServiceOrderRepository;
 use App\Workflow\InvalidTransitionException;
 use App\Workflow\ServiceWorkflow;
@@ -44,6 +46,22 @@ final class OrderController extends AbstractAdminController
     public function show(#[MapEntity(mapping: ['number' => 'number'])] ServiceOrder $order): Response
     {
         return $this->render('admin/order/show.html.twig', ['order' => $order]);
+    }
+
+    /**
+     * Order document for the customer (Changes §8 B), generated from the stored data,
+     * so it can be downloaded again at any time.
+     */
+    #[Route('/{number}/pdf', name: 'admin_order_pdf', methods: ['GET'])]
+    public function pdf(#[MapEntity(mapping: ['number' => 'number'])] ServiceOrder $order, DocumentRenderer $documents): Response
+    {
+        try {
+            return $this->pdfResponse($documents->orderPdf($order), DocumentRenderer::orderFilename($order));
+        } catch (PdfGenerationException) {
+            $this->addFlash('error', 'pdf.error');
+
+            return $this->redirectToRoute('admin_order_show', ['number' => $order->getNumber()]);
+        }
     }
 
     /**

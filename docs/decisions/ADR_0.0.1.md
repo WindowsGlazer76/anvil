@@ -30,7 +30,7 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-26
 
 **Kontext:** Das Projekt soll in Bewerbungen vorführbar sein und mit wenig Aufwand starten.
 
-**Entscheidung:** Drei Dienste in Docker Compose: `nginx`, `php` (PHP-FPM), `db` (PostgreSQL). Ergänzt am 2026-11-27 um einen vierten Dienst `cron` für zeitgesteuerte Aufgaben (ADR-015).
+**Entscheidung:** Drei Dienste in Docker Compose: `nginx`, `php` (PHP-FPM), `db` (PostgreSQL). Ergänzt am 2026-11-27 um `cron` für zeitgesteuerte Aufgaben (ADR-015) und `gotenberg` für die PDF-Erzeugung (ADR-016).
 
 **Konsequenzen:** Start mit einem Befehl, der NGINX-Betrieb ist von Anfang an abgedeckt und reproduzierbar.
 
@@ -119,6 +119,8 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-26
 
 **Konsequenzen:** Einfacher als eine eigene Datenbanktabelle, und Git dokumentiert die Historie. Das Auftrags-PDF ist jederzeit reproduzierbar und zeigt den damals vereinbarten Text.
 
+**Umsetzung:** Das Auftrags-PDF verweist auf die Route `/agb/<version>`. Sie zeigt genau die Fassung des Auftrags, auch wenn es inzwischen eine neuere gibt (mit Hinweis und Link zur aktuellen Fassung). `/agb` zeigt immer die aktuelle Fassung.
+
 ---
 
 ## ADR-010 – Routing: getrennte Bereiche, sprechende URLs
@@ -193,14 +195,29 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-26
 
 ---
 
+## ADR-016 – PDF-Erzeugung mit Gotenberg
+
+**Kontext:** Auftrag und Auftragsabschluss werden als PDF an den Kunden gegeben (Changes §8 B/C). Die Dokumente sollen sauber gestaltet sein und sich jederzeit identisch neu erzeugen lassen.
+
+**Entscheidung:**
+- Eigener Dienst `gotenberg` (Image `gotenberg/gotenberg:8`) in Docker Compose. Er rendert HTML mit Chromium zu PDF. Twig erzeugt das HTML, `App\Pdf\GotenbergClient` schickt es über den Symfony-HTTP-Client (`GOTENBERG_URL`) an Gotenberg.
+- Die Dokumente werden nicht gespeichert, sondern bei jedem Download aus den Datenbankdaten erzeugt. Weil Nummern, Preise und AGB-Version unveränderlich am Datensatz hängen, sieht ein erneut erzeugtes PDF gleich aus.
+- Download per GET-Route im Firmenbereich (`/admin/auftraege/{nummer}/pdf`, `/admin/abschluesse/{nummer}/pdf`). Die Antwort trägt `Content-Disposition: attachment` und `Cache-Control: no-store`, weil sie personenbezogene Daten enthält.
+- Absicherung von Gotenberg: kein veröffentlichter Port (nur im Docker-Netz erreichbar), JavaScript in Chromium aus, Chromium darf nur Gotenbergs eigene Dateien unter `/tmp` öffnen (`--chromium-allow-list`), also keine Anfragen ins Netz. LibreOffice-Routen und Webhooks sind abgeschaltet. Alle Styles und das Logo stehen inline im HTML.
+- Fehler beim Rendern führen zu einem Hinweis auf der Detailseite statt zu einer Fehlerseite.
+- In Tests ersetzt `tests/Pdf/FakeGotenberg` den Dienst (`mock_response_factory`), die Tests brauchen keinen laufenden Gotenberg.
+- Verworfen: Dompdf (reines PHP, kein zusätzlicher Dienst, aber nur eingeschränktes CSS ohne Flexbox und Grid).
+
+**Konsequenzen:** Layouts mit modernem CSS wie im Browser, Seitenzahlen über die Chromium-Fußzeile. Dafür ein zusätzlicher Dienst mit einem großen Image (rund 2,4 GB).
+
+---
+
 ## Offene architektonische Punkte
 
-- Inhalt und genaues Layout der PDF-Dokumente (Auftrag, Auftragsabschluss) sind noch nicht festgelegt.
-- **PDF-Erzeugung:** Bibliothek bzw. Dienst noch offen (z. B. Dompdf, Gotenberg). Noch nicht umgesetzt: Nach „Auftrag erstellen“ bzw. „Auftragsabschluss“ leitet die Anwendung derzeit auf die Detailseite weiter. Vorschlag: Das PDF dort per GET-Link anbieten, jederzeit erneut abrufbar (Post/Redirect/Get bleibt erhalten).
 - **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).
 - **Backup-Aufbewahrung (ADR-012):** Eine konkrete Aufbewahrungsdauer für `pg_dump`-Backups fehlt noch. Gelöschte Daten (30-Tage-Frist, IP nach 7 Tagen) bleiben sonst in Backups erhalten. Dauer, Rotation und Ablageort festlegen.
 - **Benutzer der Cron-Jobs auf einem Linux-Server (ADR-015):** Jobs und PHP-FPM sollten unter demselben Benutzer laufen, damit keine Rechteprobleme in `var/` entstehen.
 
 **Erledigt am 2026-11-26:** Admin-Passwort-Hash (jetzt ADR-006), IP-Freigabe vs. Vorführbarkeit (ADR-006: kein öffentlicher Demo-Login, IP-Sperre nur im echten Betrieb), Zeitzone (ADR-005, ADR-014: `Europe/Berlin`), Zählerüberlauf (ADR-005).
 
-**Erledigt am 2026-11-27:** Scheduler und Cleanup-Command (ADR-015).
+**Erledigt am 2026-11-27:** Scheduler und Cleanup-Command (ADR-015), PDF-Erzeugung sowie Inhalt und Layout der PDF-Dokumente (ADR-016, Changes §8).

@@ -1,0 +1,22 @@
+{# Chromium page footer. It is rendered separately from the document: styles must be
+   inline here, the font size must be set explicitly, and a table is used because
+   flexbox does not stretch reliably in Chromium footers. #}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; -webkit-print-color-adjust: exact; }
+        table { width: calc(100% - 36mm); margin: 0 18mm; border-collapse: collapse; border-top: 0.5pt solid #c4cad3; font-family: "Noto Sans", "Liberation Sans", Arial, sans-serif; font-size: 7.5pt; color: #64707f; }
+        td { padding-top: 1.5mm; }
+        td + td { text-align: right; white-space: nowrap; }
+    </style>
+</head>
+<body>
+    <table>
+        <tr>
+            <td>{{ company.name }} · {{ company.street }} · {{ company.city }}</td>
+            <td>{{ documentNumber }} · {{ 'pdf.page'|trans }} <span class="pageNumber"></span> / <span class="totalPages"></span></td>
+        </tr>
+    </table>
+</body>
+</html>

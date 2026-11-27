@@ -6,7 +6,9 @@ namespace App\Controller\Admin;
 
 use App\Workflow\InvalidTransitionException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -24,6 +26,18 @@ abstract class AbstractAdminController extends AbstractController
         if (!$this->isCsrfTokenValid($tokenId, $request->getPayload()->getString('_token'))) {
             throw new AccessDeniedHttpException('Invalid CSRF token.');
         }
+    }
+
+    /**
+     * PDF download with personal data: never cached, always saved as a file.
+     */
+    protected function pdfResponse(string $pdf, string $filename): Response
+    {
+        $response = new Response($pdf, Response::HTTP_OK, ['Content-Type' => 'application/pdf']);
+        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename));
+        $response->headers->set('Cache-Control', 'no-store, private');
+
+        return $response;
     }
 
     /**

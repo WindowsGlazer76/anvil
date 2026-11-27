@@ -12,15 +12,16 @@
 {% endblock %}
 
 {% block header_actions %}
-    {% if completion.active %}
-        <div class="header-actions">
+    <div class="header-actions">
+        <a class="button" href="{{ path('admin_completion_pdf', {number: completion.number}) }}">{{ 'pdf.download'|trans }}</a>
+        {% if completion.active %}
             {% include 'components/_cancel_form.html.twig' with {
                 action: path('admin_completion_cancel', {number: completion.number}),
                 number: completion.number,
                 confirm: 'confirm.cancel_completion',
             } %}
-        </div>
-    {% endif %}
+        {% endif %}
+    </div>
 {% endblock %}
 
 {% block body %}

@@ -12,6 +12,8 @@ twig:
     globals:
         company:
             name: '%app.company.name%'
+            street: '%app.company.street%'
+            city: '%app.company.city%'
             phone: '%app.company.phone%'
             email: '%app.company.email%'
 

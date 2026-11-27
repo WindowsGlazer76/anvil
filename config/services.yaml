@@ -14,6 +14,8 @@ parameters:
     # Company master data, shown in the title bar and on /kontakt. Placeholders until
     # an operator exists (Changes, open points).
     app.company.name: 'Musterwerkstatt GmbH'
+    app.company.street: 'Musterstraße 1'
+    app.company.city: '12345 Musterstadt'
     app.company.phone: '+49 000 0000000'
     app.company.email: 'kontakt@example.com'
 
@@ -30,3 +32,8 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+when@test:
+    services:
+        # Fake PDF service, see config/packages/http_client.yaml.
+        App\Tests\Pdf\FakeGotenberg: ~

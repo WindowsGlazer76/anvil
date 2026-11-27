@@ -1,4 +1,4 @@
-# Anvil – lokale Entwicklungsumgebung (ADR-003: nginx, php, db, cron)
+# Anvil – lokale Entwicklungsumgebung (ADR-003: nginx, php, db, cron, gotenberg)
 # Start: docker compose up -d --build  ->  http://localhost:8080
 
 # Shared settings for every service that runs the application code.
@@ -26,6 +26,24 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      gotenberg:
+        condition: service_started
+
+  # HTML to PDF with Chromium (ADR-016). Only reachable inside the Docker network.
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    command:
+      - gotenberg
+      # Documents are static HTML: no JavaScript, and Chromium may only open the
+      # files Gotenberg itself writes to /tmp (no requests to the network).
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=^file:///tmp/.*
+      # Only the Chromium route is needed.
+      - --libreoffice-disable-routes=true
+      - --webhook-disable=true
+      - --api-timeout=30s
+      - --log-level=warn
+    restart: unless-stopped
 
   # Scheduled jobs (ADR-015). Same image as php, runs busybox crond instead of PHP-FPM.
   cron:

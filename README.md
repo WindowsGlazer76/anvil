@@ -10,7 +10,7 @@ Symfony 7.4 LTS · PHP 8.4 · Twig · Doctrine ORM · PostgreSQL 17 · NGINX + P
 
 ## Lokal starten
 
-Voraussetzung: Docker Desktop.
+Voraussetzung: Docker Desktop. Der erste Start lädt unter anderem das Gotenberg-Image für die PDFs (rund 2,4 GB) und dauert entsprechend.
 
 ```bash
 docker compose up -d --build
@@ -62,6 +62,7 @@ docker compose exec php bin/phpunit
 
 - **Kundenbereich** (`/fix`, `/kontakt`): Reparatur- oder Wartungsantrag stellen, ohne Konto. Dazu Kontaktformular und Rechtstexte.
 - **Firmenbereich** (`/admin`): Überblick mit Kennzahlen, Anträge, Aufträge, Auftragsabschlüsse und Kundendaten mit Filtern. Aus Anträgen werden Aufträge, aus Aufträgen Abschlüsse, jeweils mit Storno.
+- PDF-Dokumente für Auftrag (mit Unterschriftsfeld) und Auftragsabschluss, gerendert mit Gotenberg (Chromium) im eigenen Container.
 - Fortlaufende, tagesbezogene Nummern wie `AN-R-202611260001`, atomar vergeben.
 - Statusübergänge mit Zeilensperren und partiellen Unique-Indizes abgesichert.
 

@@ -73,7 +73,7 @@ Alle Preise sind in **EUR**. Keine Währungsspalte; `estimated_price` ist `NUMER
 
 **C) Auftragsabschluss (Firma).** Eingabe des **Endpreises (EUR, Pflicht)** sowie von Sendungs- und Rechnungsnummer des Rücksendelabels. Der Auftrag wird `COMPLETED`, ein Auftragsabschluss entsteht, das Abschluss-PDF wird heruntergeladen. Der Endpreis ist der tatsächlich berechnete Betrag; er steht neben dem voraussichtlichen Preis des Auftrags. Der Auftragsabschluss bleibt trotzdem keine Rechnung (siehe Abschnitt 7).
 
-**Stand der Umsetzung (2026-11-26):** Abläufe A–D sind umgesetzt. Die PDF-Downloads in B und C fehlen noch; nach dem Bestätigen leitet die Anwendung auf die Detailseite des neuen Auftrags bzw. Abschlusses weiter.
+**PDF-Download (Stand 2026-11-27, Abweichung von B und C):** Das PDF wird nicht direkt beim Bestätigen heruntergeladen. Die Anwendung leitet auf die Detailseite des neuen Auftrags bzw. Abschlusses weiter und meldet dort, dass das PDF bereitsteht. Der Button „PDF herunterladen“ liefert es, jederzeit erneut und für stornierte Vorgänge mit dem Stempel „STORNIERT“. So bleibt ein Neuladen der Seite ohne doppelte Aktion möglich, und ein verlorenes PDF lässt sich neu erzeugen.
 
 **D) Storno.** Es gelten ausschließlich die Übergänge aus Abschnitt 9. Jede Aktion läuft in einer Transaktion samt Folgewirkung.
 
@@ -141,7 +141,27 @@ Es gibt keinen öffentlichen Demo-Zugang zum Firmenbereich. Bei Vorführungen ze
 
 **Schutz der öffentlichen Formulare:** höchstens 5 Einsendungen je IP-Adresse in 15 Minuten, danach ein Hinweis „Zu viele Anfragen“. Im Firmenbereich sind höchstens 5 Login-Versuche in 15 Minuten möglich.
 
-**Firmenstammdaten** (Name, Telefon, E-Mail) stehen zentral in `config/services.yaml` und sind vorerst Platzhalter („Musterwerkstatt GmbH“).
+**Firmenstammdaten** (Name, Adresse, Telefon, E-Mail) stehen zentral in `config/services.yaml` und sind vorerst Platzhalter („Musterwerkstatt GmbH“).
+
+## 15. PDF-Dokumente
+
+Beide Dokumente sind A4 im Stil eines Geschäftsbriefs: Briefkopf mit Anvil-Logo und Firmenadresse, Absenderzeile und Kundenadresse (passend für ein Fensterkuvert), rechts ein Block mit den Nummern, unten auf jeder Seite eine Fußzeile mit Firmenadresse, Dokumentnummer und Seitenzahl. Ein Hinweis am Ende kennzeichnet sie als Demo-Dokumente.
+
+**Auftrag (Reparatur- bzw. Wartungsauftrag):**
+- Nummern: Auftrag, Datum, Antrag, Kontaktformular.
+- Anrede und Einleitung, Gerät und Beschreibung, voraussichtlicher Preis.
+- „So geht es weiter“: unterschreiben und beilegen, mit dem Einsendelabel verschicken (mit Sendungsnummer), Rücksendung mit Auftragsabschluss.
+- Kasten „Auftrag und Unterschrift“: Beauftragung und Zustimmung zu den AGB **in der Fassung des Auftrags**, mit Link auf genau diese Fassung (`/agb/<version>`). Die AGB werden nur verwiesen, nicht angehängt. Darunter Linien für Ort, Datum und Unterschrift.
+- Das Dokument passt auf eine Seite, damit der Kunde nur ein Blatt ausdrucken und beilegen muss. Bei sehr langen Beschreibungen rutscht der Unterschriftskasten vollständig auf Seite 2.
+
+**Auftragsabschluss:**
+- Nummern: Abschluss, Datum, Auftrag, Antrag, Kontaktformular.
+- Ausdrücklicher Hinweis „Dieses Dokument ist keine Rechnung.“ (Abschnitt 7).
+- Gerät, Beschreibung und Auftragsdatum, voraussichtlicher Preis und Endpreis nebeneinander, Sendungsnummer des Rücksendelabels, Dankeszeile.
+
+**Nicht im PDF** (nur intern relevant): Rechnungsnummern der Label-Käufe, IP-Adresse, Quelle (Web/manuell).
+
+**Stornierte Vorgänge:** Das PDF bleibt abrufbar, trägt aber quer über der Seite den Stempel „STORNIERT“.
 
 ---
 

@@ -4,6 +4,11 @@
 {% block subline %}<p class="page__subline">{{ 'legal.terms.version'|trans({'%version%': version|date('d.m.Y')}) }}</p>{% endblock %}
 
 {% block body %}
+    {% if not isCurrent %}
+        <div class="alert alert--error" role="note">
+            {{ 'legal.terms.outdated'|trans({'%current_url%': path('legal_terms')})|raw }}
+        </div>
+    {% endif %}
     <section class="card prose">
         {% include termsTemplate %}
     </section>

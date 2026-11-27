@@ -12,16 +12,17 @@
 {% endblock %}
 
 {% block header_actions %}
-    {% if order.open %}
-        <div class="header-actions">
+    <div class="header-actions">
+        <a class="button" href="{{ path('admin_order_pdf', {number: order.number}) }}">{{ 'pdf.download'|trans }}</a>
+        {% if order.open %}
             <a class="button button--primary" href="{{ path('admin_order_complete', {number: order.number}) }}">{{ 'action.complete_order'|trans }}</a>
             {% include 'components/_cancel_form.html.twig' with {
                 action: path('admin_order_cancel', {number: order.number}),
                 number: order.number,
                 confirm: 'confirm.cancel_order',
             } %}
-        </div>
-    {% endif %}
+        {% endif %}
+    </div>
 {% endblock %}
 
 {% block body %}
