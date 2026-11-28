@@ -242,6 +242,6 @@ final class AdminAreaTest extends WebTestCase
     {
         /** @var UserProviderInterface<UserInterface> $provider */
         $provider = self::getContainer()->get('security.user.provider.concrete.admin_in_memory');
-        $this->client->loginUser($provider->loadUserByIdentifier('admin'));
+        $this->client->loginUser($provider->loadUserByIdentifier('Ausbildung_FIAE_2026'));
     }
 }

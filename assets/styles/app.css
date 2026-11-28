@@ -298,6 +298,12 @@ input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding:
 .contact-banner__title { font-weight: 700; color: #fff; margin-bottom: 0.5rem !important; }
 .contact-banner a { color: var(--c-accent-on-dark); font-weight: 600; }
 
+/* Login page: headline and panel centered horizontally, the whole block also
+   vertically in the space between title bar and footer. */
+.area-login .page { display: flex; align-items: center; }
+.area-login .page__inner { width: 100%; padding-bottom: 2rem; } /* same as the top, so the block sits in the exact middle */
+.area-login .page__header { justify-content: center; }
+.area-login .page__headline { text-align: center; }
 .login-card { max-width: 420px; margin: 0 auto; }
 
 /* ---------- Buttons ---------- */

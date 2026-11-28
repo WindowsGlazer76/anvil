@@ -150,6 +150,8 @@ Es gibt keinen öffentlichen Demo-Zugang zum Firmenbereich. Bei Vorführungen ze
 - **Kundendaten:** Filter „Alle / Ohne Kontext / Mit Kontext“. Die Detailseite zeigt alle Kundendaten und verlinkt, falls vorhanden, Antrag, Aufträge und Auftragsabschlüsse.
 - Vor jedem Storno fragt die Oberfläche nach einer Bestätigung.
 
+**Anmeldeseite** (`/admin/login`): Überschrift und Anmeldefeld stehen waagerecht und senkrecht in der Mitte des Inhaltsbereichs. Benutzername: `Ausbildung_FIAE_2026` (seit 2026-11-28, vorher `admin`); das Passwort steht nur als Hash in `.env.local`.
+
 **Schutz der öffentlichen Formulare:** höchstens 5 Einsendungen je IP-Adresse in 15 Minuten, danach ein Hinweis „Zu viele Anfragen“. Im Firmenbereich sind höchstens 5 Login-Versuche in 15 Minuten möglich.
 
 **Firmenstammdaten** (Name, Adresse, Telefon, E-Mail) stehen zentral in `config/services.yaml` und sind vorerst Platzhalter („Musterwerkstatt GmbH“).

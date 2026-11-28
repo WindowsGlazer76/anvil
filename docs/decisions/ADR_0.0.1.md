@@ -76,7 +76,7 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 **Kontext:** Der Firmenbereich enthält personenbezogene Kundendaten. Verschleierte oder „verschlüsselte" URLs sind kein Zugriffsschutz, weil URLs in Logs, Verläufen und Screenshots landen.
 
 **Entscheidung:**
-- Symfony-Security-Firewall auf dem Präfix `/admin`, ein In-Memory-Benutzer `admin` (keine Benutzertabelle nötig).
+- Symfony-Security-Firewall auf dem Präfix `/admin`, ein In-Memory-Benutzer `Ausbildung_FIAE_2026` (keine Benutzertabelle nötig; bis 2026-11-28 hieß er `admin`).
 - Der Passwort-Hash steht **nicht** in der Konfiguration, sondern in der Umgebungsvariable `ADMIN_PASSWORD_HASH` in `.env.local`. Im öffentlichen Repo wäre ein Hash offline per Brute-Force angreifbar. Ist die Variable leer, kann sich niemand anmelden.
 - Login per Formular mit CSRF-Token, Login-Throttling (5 Versuche je 15 Minuten), Logout nur per POST mit CSRF-Token.
 - Es gibt keinen öffentlichen Demo-Login. Für Vorführungen zeigt der Entwickler den Firmenbereich selbst.

@@ -8,7 +8,7 @@ security:
         admin_in_memory:
             memory:
                 users:
-                    admin:
+                    Ausbildung_FIAE_2026:
                         password: '%env(ADMIN_PASSWORD_HASH)%'
                         roles: ['ROLE_ADMIN']
 
