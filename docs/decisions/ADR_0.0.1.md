@@ -191,18 +191,19 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 
 **Konsequenzen:** Wenig Abhängigkeiten, schneller Start, das CSS zeigt eigenes Können. Bei wachsendem Umfang wäre ein Framework später nachrüstbar.
 
-**Farbschema (Changes §16, umgesetzt am 2026-11-28):**
-- Alle Farben stehen als CSS-Variablen an zwei Stellen: in `:root` von `assets/styles/app.css` (Webseiten) und in `:root` von `templates/pdf/_base.html.twig` (PDFs, dort inline, ADR-016). Fest eingetragene Akzentwerte gibt es nicht mehr. Nur das Favicon in `templates/base.html.twig` enthält die Farbe als Hex-Wert, weil ein Data-URI keine Variablen kennt.
-- Hauptton `--c-accent: #7334fa`, dazu `--c-accent-strong` (Hover), `--c-accent-soft` und `--c-accent-border` (helle Flächen), `--c-accent-ink` (Schrift auf hellen Flächen) und `--c-accent-on-dark` (Akzente auf den dunklen Leisten). `--c-primary` verweist auf den Hauptton, damit Links, Filter und Fokus automatisch mitziehen.
-- Hauptbuttons (`.button--primary`) nutzen eigene Variablen `--c-cta*`: Hellgrün `#4ade80` mit dunkelgrüner Schrift und einem dunkleren grünen Rand, damit sich der Button auch auf Weiß abhebt.
-- Die dunklen Leisten (`--c-ink`, `--c-ink-soft`) sind leicht ins Violette verschoben. Die Status-Farben (Grün, Rot, Blau) bleiben unverändert, weil sie eine Bedeutung tragen.
-- Kontraste nach WCAG AA berechnet (Schrift mindestens 4,5 : 1, Ränder und Fokus mindestens 3 : 1). Alle Paare erfüllen das, zum Beispiel Weiß auf dem Hauptton 5,8 : 1, Buttonschrift auf Hellgrün 8,6 : 1, Akzent auf der dunklen Menüleiste 5,9 : 1.
+**Farbschema (Changes §16, Stand 2026-11-28, ersetzt das Indigo-Schema vom selben Tag):**
+- Alle Farben stehen als CSS-Variablen an zwei Stellen: in `:root` von `assets/styles/app.css` (Webseiten) und in `:root` von `templates/pdf/_base.html.twig` (PDFs, dort inline, ADR-016). Fest eingetragene Akzentwerte gibt es nicht mehr; nur `public/favicon.svg` enthält die Logo-Farbe direkt.
+- `--c-brand: #6155ff` nur für das Logo-Feld. Kein anderer Bestandteil nutzt Violett.
+- Grüne Akzente: `--c-accent: #2f9e76`, `--c-accent-strong: #1f7a5a` (Links), `--c-accent-soft`/`--c-accent-border` (helle Flächen), `--c-accent-ink` (Schrift darauf), `--c-accent-on-dark` (auf den dunklen Leisten). `--c-primary` verweist auf das dunkle Grün.
+- Buttons und Eingabefelder: eigene Variablen `--c-mint*` (Minz `#3eb489`, Rand `#2f9e76`, helles Minz für Nebenbuttons und Filter, sehr helles Minz für Felder, dunkle Schrift `#05301f`). Der Hover der Hauptbuttons ist heller statt dunkler, damit die dunkle Schrift lesbar bleibt.
+- Dunkle Leisten neutral grau (`--c-ink: #1b1f24`, `--c-ink-soft: #272c33`). Status-Farben unverändert.
+- Kontraste nach WCAG AA berechnet (Schrift mindestens 4,5 : 1, Ränder, Fokus und Logo mindestens 3 : 1). Alle Paare erfüllen das, zum Beispiel Buttonschrift auf Minz 5,6 : 1 (Hover 7,1 : 1), Feldrand gegen Weiß 3,4 : 1, grüne Links auf Weiß 5,3 : 1, Logo-Feld gegen die Titelleiste 3,4 : 1.
 
-**Geplante Umsetzung des Pixel-Logos (Changes §16, festgelegt am 2026-11-27, noch nicht umgesetzt):**
-- *Logo:*
-  - Der Amboss wird als SVG-Pixelgrafik gezeichnet: ein `<rect>` je Pixel auf einem festen Raster (etwa 16 × 16 oder 24 × 24) mit `shape-rendering="crispEdges"`. So bleibt er bei jeder Größe scharf, ohne Rasterbild.
-  - Er liegt in einem Twig-Baustein (z. B. `templates/components/_logo.svg.twig`). Titelleiste und PDF-Briefkopf binden ihn inline ein, die PDFs dürfen nichts nachladen (ADR-016). Das Favicon wird daraus als `public/favicon.svg` abgeleitet.
-  - Der Amboss ist eine eigene Zeichnung im Blockgrafik-Stil. Pixelvorlagen aus Minecraft werden nicht übernommen, weil sie urheberrechtlich geschützt sind.
+**Pixel-Logo (Changes §16, umgesetzt am 2026-11-28):**
+- Der Amboss ist eine SVG-Pixelgrafik auf einem 16 × 16-Raster mit `shape-rendering="crispEdges"`, ohne Rasterbild. Gleichfarbige Pixel einer Zeile sind zu einem `<rect>` zusammengefasst (54 Rechtecke).
+- Baustein `templates/components/_logo.svg.twig` (Parameter `size`; Vielfache von 16 halten die Pixel scharf). Die Pixelzeichnung steht als Zeichenraster im Kommentar der Datei, damit sie sich nachvollziehen und ändern lässt. Titelleiste (32 px) und PDF-Briefkopf (36 px) binden den Baustein inline ein, die PDFs laden nichts nach (ADR-016).
+- `public/favicon.svg` enthält dieselben Pixel auf dem Logo-Feld `#6155ff`. Das alte Data-URI-Favicon in `base.html.twig` ist entfernt.
+- Der Amboss ist eine eigene Zeichnung im Blockgrafik-Stil. Pixelvorlagen aus Minecraft wurden nicht übernommen, weil sie urheberrechtlich geschützt sind.
 
 ---
 
@@ -289,10 +290,9 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 - **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).
 - **Externe Ablage der Backups (ADR-012, ADR-018):** Backups der Datenbank und der Fotos liegen lokal in `var/backups/`. Für einen echten Server fehlt der Upload an ein Ziel außerhalb des Servers (geplant: gemieteter Cloud-Speicher), mit derselben Aufbewahrung von 7 Tagen.
 - **Benutzer der Cron-Jobs auf einem Linux-Server (ADR-015):** Jobs und PHP-FPM sollten unter demselben Benutzer laufen, damit keine Rechteprobleme in `var/` entstehen.
-- **Pixel-Logo (ADR-014, Changes §16):** geplant, noch nicht umgesetzt.
 
 **Erledigt am 2026-11-26:** Admin-Passwort-Hash (jetzt ADR-006), IP-Freigabe vs. Vorführbarkeit (ADR-006: kein öffentlicher Demo-Login, IP-Sperre nur im echten Betrieb), Zeitzone (ADR-005, ADR-014: `Europe/Berlin`), Zählerüberlauf (ADR-005).
 
 **Erledigt am 2026-11-27:** Scheduler und Cleanup-Command (ADR-015), PDF-Erzeugung sowie Inhalt und Layout der PDF-Dokumente (ADR-016, Changes §8).
 
-**Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012), Farbwechsel zum Hauptton `#7334fa` (ADR-014), Fotos zu Anträgen (ADR-018).
+**Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012), Farbschema mit Logo-Farbe `#6155ff`, Grau und Minzgrün sowie Pixel-Logo (ADR-014), Fotos zu Anträgen (ADR-018).

@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex">
         <title>{% block title %}{{ block('headline')|striptags|trim }}{% endblock %} · Anvil</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%237334fa%22/><path d=%22M7 12h18l-3 5h-4v5h4v3H10v-3h4v-5H9z%22 fill=%22%23ffffff%22/></svg>">
+        {# Pixel anvil on the logo color (Changes §16), generated with templates/components/_logo.svg.twig. #}
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
         {% block stylesheets %}{% endblock %}
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
@@ -17,7 +18,7 @@
             <div class="titlebar">
                 <a class="brand" href="{% block brand_href %}{{ path('fix') }}{% endblock %}">
                     <span class="brand__logo" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" width="34" height="34"><path d="M5 11h22l-3.5 6H19v5h4v4H9v-4h4v-5H8.5z" fill="currentColor"/></svg>
+                        {% include 'components/_logo.svg.twig' with {size: 32} %}
                     </span>
                     <span class="brand__text">
                         <span class="brand__name">Anvil</span>

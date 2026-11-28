@@ -176,23 +176,26 @@ Beide Dokumente sind A4 im Stil eines Geschäftsbriefs: Briefkopf mit Anvil-Logo
 
 ## 16. Erscheinungsbild: Farben und Logo
 
-Festgelegt am 2026-11-27. Layout und Aufbau von Webseiten und PDFs bleiben wie sie sind, es ändern sich nur Farbe und Logo.
+Festgelegt am 2026-11-27, überarbeitet am 2026-11-28. Layout und Aufbau von Webseiten und PDFs bleiben wie sie sind, es ändern sich nur Farbe und Logo.
 
-**Hauptton `#7334fa` (umgesetzt am 2026-11-28).** Der grelle, blaulastige Indigo-Ton ersetzt alle Orange-Töne der Webseiten und der PDFs, samt hellerer und dunklerer Abstufungen. Er färbt:
-- das Logo-Feld, das Favicon und die Trennlinie im Briefkopf der PDFs,
-- Links, die Markierung des aktiven Menüpunkts und aktive Filter,
-- den Demo-Hinweis, die Fokus-Rahmen und die Eingabefelder beim Bearbeiten,
-- die Karten auf der Startseite „Fix!“ und die Kennzahl-Karten,
-- die Preisfelder in den PDFs.
+**Verlauf:** Am 2026-11-28 wurde zuerst `#7334fa` als Hauptton für alle Akzente umgesetzt, mit hellgrünen Hauptbuttons. Noch am selben Tag wurde das ersetzt durch das folgende Schema.
 
-**Hellgrüne Buttons.** Die Hauptbuttons (Absenden, Anmelden, Auftrag erstellen, Auftragsabschluss, Bestätigen, „+ Reparaturantrag“ …) sind hellgrün (`#4ade80`) mit dunkelgrüner Schrift und setzen sich so deutlich vom Indigo ab. Nebenbuttons (z. B. „PDF herunterladen“) bleiben weiß, Storno-Buttons rot.
+**Logo-Farbe `#6155ff`.** Nur das Logo behält eine Signature-Farbe: Das Feld hinter dem Amboss ist `#6155ff`, in der Titelleiste, im Favicon und im Briefkopf der PDFs. Sonst gibt es auf Webseiten und in PDFs **keine violetten Akzente**.
 
-Die dunkle Kopf- und Fußleiste hat einen leichten Violett-Stich bekommen, damit sie zum Hauptton passt. Die Farben der Status-Markierungen (Grün, Rot, Blau) bleiben, weil sie eine Bedeutung tragen. Alle Schrift- und Hintergrundfarben haben ausreichenden Kontrast (WCAG AA). Technisch siehe `ADR_0.0.1.md`, ADR-014.
+**Grau mit grünen Akzenten.** Kopf-, Menü- und Fußleiste sind neutral dunkelgrau. Grün färbt:
+- Links (dunkles Grün), die Markierung des aktiven Menüpunkts und die Fokus-Rahmen,
+- den Demo-Hinweis, die Karten auf der Startseite „Fix!“ und die Schritte darunter, die Kennzahl-Karten,
+- in den PDFs die Trennlinie im Briefkopf, die Preisfelder und den Demo-Hinweis.
 
-**Neues Anvil-Logo (noch nicht umgesetzt).** Das Logo zeigt künftig einen detaillierteren Amboss als **Pixelgrafik** im Stil von Blockgrafik-Spielen, angelehnt an die Ambosse aus Minecraft. Es wird eine eigene Zeichnung, keine Kopie der Minecraft-Grafik. Das Logo ersetzt das bisherige einfache Amboss-Symbol überall:
-- in der Titelleiste,
-- im Favicon,
-- im Briefkopf der PDFs.
+**Buttons und Eingabefelder immer Minzgrün** (`#3eb489`), jeweils mit dunkler Schrift:
+- Hauptbuttons (Absenden, Anmelden, Auftrag erstellen, Auftragsabschluss, Bestätigen, „+ Reparaturantrag“ …): kräftiges Minz, beim Überfahren etwas heller.
+- Nebenbuttons (z. B. „PDF herunterladen“) und die Filter in den Listen: helles Minz mit Minz-Rand; der aktive Filter kräftiges Minz.
+- Storno-Buttons: ebenfalls helles Minz, aber mit roter Schrift; beim Überfahren werden sie rot, damit ein Storno nicht versehentlich passiert.
+- Eingabefelder: zart minzgrüner Hintergrund mit Minz-Rand, beim Tippen weiß mit kräftigerem Rand. Auch der Knopf „Dateien auswählen“ bei den Fotos ist Minz.
+
+Die Farben der Status-Markierungen (Grün, Rot, Blau) bleiben, weil sie eine Bedeutung tragen. Alle Schrift- und Hintergrundfarben haben ausreichenden Kontrast (WCAG AA).
+
+**Anvil-Logo (umgesetzt am 2026-11-28).** Das Logo zeigt einen detaillierteren Amboss als **Pixelgrafik** (16 × 16 Pixel) im Stil von Blockgrafik-Spielen, angelehnt an die Ambosse aus Minecraft: Arbeitsfläche mit Horn und Loch, schmaler Hals, breiter Fuß, in fünf Grautönen mit dunklem Umriss. Es ist eine eigene Zeichnung, keine Kopie der Minecraft-Grafik. Es ersetzt das alte Symbol in der Titelleiste, im Favicon und im Briefkopf der PDFs.
 
 Technische Umsetzung siehe `ADR_0.0.1.md`, ADR-014.
 
@@ -206,8 +209,7 @@ Technische Umsetzung siehe `ADR_0.0.1.md`, ADR-014.
 - **Verwendung der E-Mail-Adresse:** E-Mail ist Pflichtfeld, ihre Verwendung ist aber nicht festgelegt. Zu entscheiden: Bestätigungs- oder Status-Mails an den Kunden, oder nur Kontaktmöglichkeit für die Firma? (Hat Auswirkungen auf die Datenschutzerklärung.) Derzeit werden keine E-Mails verschickt.
 - **Captcha:** Laut `ADR_0.0.1.md` (ADR-007) „optional“. Zu entscheiden, ob es in 0.0.1 kommt und welches (datenschutzfreundlich, z. B. selbst gehostet). Derzeit schützen Rate Limiter, Honeypot und CSRF.
 - **Listen ohne Seitenaufteilung:** Die Listen zeigen derzeit alle Einträge. Für die Demo reicht das; bei vielen Einträgen wäre eine Seitenaufteilung nötig.
-- **Umsetzung des Pixel-Logos (Abschnitt 16):** vorgemerkt für später.
 
 **Entschieden am 2026-11-26:** Datum in den Nummern (Abschnitt 7: deutsche Ortszeit), mehr als 9999 Vorgänge pro Tag (Abschnitt 7: Fehlermeldung), Endpreis (Abschnitt 8 C: Pflichtfeld beim Abschluss), Demo-Zugang (Abschnitt 13: kein öffentlicher Demo-Login).
 
-**Entschieden am 2026-11-28:** Aufbewahrung der Backups (Abschnitt 11: 7 Tage), Hauptton `#7334fa` und hellgrüne Buttons (Abschnitt 16), Fotos zum Antrag mit Dateinamen-Format (Abschnitt 8 A).
+**Entschieden am 2026-11-28:** Aufbewahrung der Backups (Abschnitt 11: 7 Tage), Farbschema mit Logo-Farbe `#6155ff`, Grau und Minzgrün sowie Pixel-Logo (Abschnitt 16), Fotos zum Antrag mit Dateinamen-Format (Abschnitt 8 A).

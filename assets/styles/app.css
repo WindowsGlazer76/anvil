@@ -6,23 +6,28 @@
     --c-text: #1c2430;
     --c-muted: #64707f;
     --c-border: #e1e5ea;
-    /* Dark title, menu and footer bars, slightly tinted towards the main color. */
-    --c-ink: #15122b;
-    --c-ink-soft: #221c3d;
-    /* Main color (Changes §16): links, focus, active states, highlights. */
-    --c-accent: #7334fa;
-    --c-accent-strong: #5a1fe0;
-    --c-accent-soft: #f0e9ff;
-    --c-accent-border: #dccbff;
-    --c-accent-ink: #3f1a99;   /* text on --c-accent-soft */
-    --c-accent-on-dark: #a78bfa; /* accents on the dark bars */
-    --c-primary: var(--c-accent);
-    --c-primary-hover: var(--c-accent-strong);
-    /* Light green for the main buttons, with dark text for contrast. */
-    --c-cta: #4ade80;
-    --c-cta-hover: #22c55e;
-    --c-cta-border: #16a34a;
-    --c-cta-text: #052e16;
+    /* Color scheme (Changes §16): the logo keeps its own color, everything else is
+       gray with green accents; buttons and input fields are mint green. */
+    --c-brand: #6155ff;          /* logo background only */
+    /* Dark title, menu and footer bars: neutral gray. */
+    --c-ink: #1b1f24;
+    --c-ink-soft: #272c33;
+    /* Green accents: links, focus, active states, highlights. */
+    --c-accent: #2f9e76;
+    --c-accent-strong: #1f7a5a;  /* links, text on white */
+    --c-accent-soft: #e6f7ef;
+    --c-accent-border: #bfe9d6;
+    --c-accent-ink: #14533d;     /* text on --c-accent-soft */
+    --c-accent-on-dark: #5fd3a6; /* accents on the dark bars */
+    --c-primary: var(--c-accent-strong);
+    --c-primary-hover: var(--c-accent-ink);
+    /* Mint green for every button and input field, always with dark text. */
+    --c-mint: #3eb489;
+    --c-mint-hover: #5cc9a0;     /* lighter on hover, keeps the dark text readable */
+    --c-mint-border: #2f9e76;    /* at least 3:1 against white */
+    --c-mint-soft: #dcf4e9;      /* secondary buttons */
+    --c-mint-field: #f2fbf7;     /* input fields */
+    --c-mint-text: #05301f;
     --c-success: #15803d;
     --c-success-soft: #e7f6ec;
     --c-danger: #b42318;
@@ -93,8 +98,7 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
     width: 46px;
     height: 46px;
     border-radius: 12px;
-    background: linear-gradient(145deg, var(--c-accent), var(--c-accent-strong));
-    color: #fff;
+    background: var(--c-brand);
 }
 
 .brand__text { display: flex; flex-direction: column; }
@@ -250,16 +254,16 @@ fieldset.card > legend + * { clear: both; }
     padding: 0.62rem 0.75rem;
     font: inherit;
     color: inherit;
-    background: #fff;
-    border: 1px solid #cdd3db;
+    background: var(--c-mint-field);
+    border: 1px solid var(--c-mint-border);
     border-radius: var(--radius-sm);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.input:hover { border-color: #aab3bf; }
-.input:focus { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 3px rgb(115 52 250 / 20%); }
+.input:hover { border-color: var(--c-accent-strong); }
+.input:focus { outline: none; background: #fff; border-color: var(--c-accent-strong); box-shadow: 0 0 0 3px rgb(62 180 137 / 35%); }
 textarea.input { resize: vertical; min-height: 7rem; }
-input[type="file"].input { padding: 0.5rem; background: var(--c-bg); cursor: pointer; }
-input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding: 0.4rem 0.8rem; font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--c-accent-ink); background: var(--c-accent-soft); border: 1px solid var(--c-accent-border); border-radius: var(--radius-sm); cursor: pointer; }
+input[type="file"].input { padding: 0.5rem; cursor: pointer; }
+input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding: 0.4rem 0.8rem; font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--c-mint-text); background: var(--c-mint); border: 1px solid var(--c-mint-border); border-radius: var(--radius-sm); cursor: pointer; }
 
 .field--invalid .input { border-color: var(--c-danger); background: #fffafa; }
 .field__errors, .form-errors { list-style: none; margin: 0.3rem 0 0; padding: 0; color: var(--c-danger); font-size: 0.88rem; }
@@ -307,18 +311,18 @@ input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding:
     font-weight: 600;
     font-size: 0.95rem;
     line-height: 1.2;
-    color: var(--c-text);
-    background: var(--c-surface);
-    border: 1px solid #cdd3db;
+    color: var(--c-mint-text);
+    background: var(--c-mint-soft);
+    border: 1px solid var(--c-mint-border);
     border-radius: var(--radius-sm);
     text-decoration: none;
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.button:hover { border-color: #9aa4b1; color: var(--c-text); }
-.button--primary { background: var(--c-cta); border-color: var(--c-cta-border); color: var(--c-cta-text); }
-.button--primary:hover { background: var(--c-cta-hover); border-color: var(--c-cta-border); color: var(--c-cta-text); }
-.button--danger { color: var(--c-danger); border-color: #f1b8b2; }
+.button:hover { background: #c3ecda; color: var(--c-mint-text); }
+.button--primary { background: var(--c-mint); }
+.button--primary:hover { background: var(--c-mint-hover); }
+.button--danger { color: var(--c-danger); }
 .button--danger:hover { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
 .button--large { padding: 0.8rem 1.4rem; font-size: 1rem; }
 .button--block { width: 100%; }
@@ -345,15 +349,15 @@ input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding:
 .filterbar__item {
     padding: 0.42rem 0.95rem;
     border-radius: 999px;
-    border: 1px solid var(--c-border);
-    background: var(--c-surface);
-    color: var(--c-text);
+    border: 1px solid var(--c-mint-border);
+    background: var(--c-mint-soft);
+    color: var(--c-mint-text);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.9rem;
 }
-.filterbar__item:hover { border-color: var(--c-primary); color: var(--c-primary); }
-.filterbar__item.is-active { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+.filterbar__item:hover { background: #c3ecda; color: var(--c-mint-text); }
+.filterbar__item.is-active { background: var(--c-mint); color: var(--c-mint-text); }
 
 .list {
     width: 100%;

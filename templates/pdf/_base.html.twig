@@ -5,8 +5,8 @@
     <title>{% block title %}{% endblock %}</title>
     {# All CSS inline: Gotenberg may not load anything from the network (ADR-016). #}
     <style>
-        /* Same main color as the web pages (assets/styles/app.css, Changes §16). */
-        :root { --accent: #7334fa; --accent-soft: #f0e9ff; --accent-ink: #3f1a99; }
+        /* Same colors as the web pages (assets/styles/app.css, Changes §16): logo color, gray, green. */
+        :root { --brand: #6155ff; --accent: #2f9e76; --accent-soft: #e6f7ef; --accent-ink: #14533d; }
         * { box-sizing: border-box; }
         html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         body { margin: 0; font-family: "Noto Sans", "Liberation Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1c2430; }
@@ -14,7 +14,7 @@
 
         .letterhead { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 4mm; border-bottom: 2px solid var(--accent); }
         .brand { display: flex; align-items: center; gap: 3mm; }
-        .brand__mark { width: 12mm; height: 12mm; border-radius: 3mm; background: var(--accent); color: #ffffff; display: flex; align-items: center; justify-content: center; }
+        .brand__mark { width: 12mm; height: 12mm; border-radius: 3mm; background: var(--brand); display: flex; align-items: center; justify-content: center; }
         .brand__name { font-size: 20pt; font-weight: 800; letter-spacing: 0.02em; line-height: 1; }
         .brand__company { font-size: 8pt; color: #64707f; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1mm; }
         .company-address { text-align: right; font-size: 8.5pt; color: #64707f; line-height: 1.5; }
@@ -76,7 +76,7 @@
     <header class="letterhead">
         <div class="brand">
             <div class="brand__mark">
-                <svg viewBox="0 0 32 32" width="30" height="30"><path d="M5 11h22l-3.5 6H19v5h4v4H9v-4h4v-5H8.5z" fill="#ffffff"/></svg>
+                {% include 'components/_logo.svg.twig' with {size: 36} %}
             </div>
             <div>
                 <div class="brand__name">Anvil</div>
