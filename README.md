@@ -18,7 +18,7 @@ Voraussetzung: Docker Desktop. Der erste Start lädt unter anderem das Gotenberg
 docker compose up -d --build
 ```
 
-Danach läuft die Anwendung unter <http://localhost:8080>.
+Danach läuft die Anwendung unter <http://localhost:8080>. Alle weiteren Befehle (Logs, Bereinigung, Backups, Datenbank, Tests) stehen in [docs/rules/commands.md](docs/rules/commands.md).
 
 Beim ersten Start Abhängigkeiten installieren und die Datenbank anlegen:
 
@@ -99,3 +99,4 @@ Einzeln: `composer cs` (PHP-CS-Fixer), `composer stan` (PHPStan, Stufe max), `co
 - [Architekturentscheidungen (ADR)](docs/decisions/ADR_0.0.1.md)
 - [Fachliche Entscheidungen (Changes)](docs/decisions/Changes_0.0.1.md)
 - [Runbook](docs/rules/runbook.md)
+- [Befehle für die lokale Umgebung](docs/rules/commands.md)

@@ -1,6 +1,6 @@
 # Anvil – Runbook
 
-Dieses Runbook sammelt verbindliche Regeln und Verhaltensweisen für die Entwicklung von Anvil. Es wird im Laufe der Zeit erweitert. Code, Bezeichner und Dateinamen sind englisch, Fließtext ist deutsch.
+Dieses Runbook sammelt verbindliche Regeln und Verhaltensweisen für die Entwicklung von Anvil. Die Befehle für die lokale Umgebung stehen in `commands.md`. Es wird im Laufe der Zeit erweitert. Code, Bezeichner und Dateinamen sind englisch, Fließtext ist deutsch.
 
 Stand: 2026-11-28
 
