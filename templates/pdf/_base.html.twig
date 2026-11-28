@@ -5,14 +5,16 @@
     <title>{% block title %}{% endblock %}</title>
     {# All CSS inline: Gotenberg may not load anything from the network (ADR-016). #}
     <style>
+        /* Same main color as the web pages (assets/styles/app.css, Changes §16). */
+        :root { --accent: #7334fa; --accent-soft: #f0e9ff; --accent-ink: #3f1a99; }
         * { box-sizing: border-box; }
         html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         body { margin: 0; font-family: "Noto Sans", "Liberation Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1c2430; }
         h1, h2, h3, p { margin: 0; }
 
-        .letterhead { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 4mm; border-bottom: 2px solid #f59e0b; }
+        .letterhead { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 4mm; border-bottom: 2px solid var(--accent); }
         .brand { display: flex; align-items: center; gap: 3mm; }
-        .brand__mark { width: 12mm; height: 12mm; border-radius: 3mm; background: #f59e0b; color: #161c26; display: flex; align-items: center; justify-content: center; }
+        .brand__mark { width: 12mm; height: 12mm; border-radius: 3mm; background: var(--accent); color: #ffffff; display: flex; align-items: center; justify-content: center; }
         .brand__name { font-size: 20pt; font-weight: 800; letter-spacing: 0.02em; line-height: 1; }
         .brand__company { font-size: 8pt; color: #64707f; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1mm; }
         .company-address { text-align: right; font-size: 8.5pt; color: #64707f; line-height: 1.5; }
@@ -45,7 +47,7 @@
         .mono { font-family: "Noto Sans Mono", "Liberation Mono", monospace; font-size: 9.5pt; }
         .nowrap { white-space: nowrap; }
 
-        .amount { display: flex; justify-content: space-between; align-items: baseline; padding: 3mm 4mm; background: #fff7e6; border-left: 3px solid #f59e0b; border-radius: 1.5mm; }
+        .amount { display: flex; justify-content: space-between; align-items: baseline; padding: 3mm 4mm; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 1.5mm; }
         .amount__label { font-weight: 700; }
         .amount__value { font-size: 15pt; font-weight: 800; }
         .amount + .amount { margin-top: 2mm; }
@@ -62,7 +64,7 @@
         .signature { flex: 1; border-top: 0.8pt solid #1c2430; padding-top: 1.2mm; font-size: 8.5pt; color: #64707f; }
 
         .badge { display: inline-block; padding: 0.6mm 2.5mm; border-radius: 10mm; font-size: 8pt; font-weight: 700; background: #e7f6ec; color: #15803d; }
-        .demo-note { margin-top: 5mm; padding: 2mm 3mm; font-size: 7.5pt; color: #7a4b00; background: #fff4dc; border-radius: 1.5mm; }
+        .demo-note { margin-top: 5mm; padding: 2mm 3mm; font-size: 7.5pt; color: var(--accent-ink); background: var(--accent-soft); border-radius: 1.5mm; }
 
         /* Shown on cancelled documents. */
         .stamp { position: fixed; top: 105mm; left: 0; right: 0; text-align: center; transform: rotate(-18deg); font-size: 64pt; font-weight: 900; letter-spacing: 0.1em; color: rgba(180, 35, 24, 0.16); pointer-events: none; }
@@ -74,7 +76,7 @@
     <header class="letterhead">
         <div class="brand">
             <div class="brand__mark">
-                <svg viewBox="0 0 32 32" width="30" height="30"><path d="M5 11h22l-3.5 6H19v5h4v4H9v-4h4v-5H8.5z" fill="#161c26"/></svg>
+                <svg viewBox="0 0 32 32" width="30" height="30"><path d="M5 11h22l-3.5 6H19v5h4v4H9v-4h4v-5H8.5z" fill="#ffffff"/></svg>
             </div>
             <div>
                 <div class="brand__name">Anvil</div>

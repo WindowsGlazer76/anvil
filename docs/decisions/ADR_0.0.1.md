@@ -190,12 +190,14 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 
 **Konsequenzen:** Wenig Abhängigkeiten, schneller Start, das CSS zeigt eigenes Können. Bei wachsendem Umfang wäre ein Framework später nachrüstbar.
 
-**Geplante Umsetzung von Farbwechsel und Pixel-Logo (Changes §16, festgelegt am 2026-11-27, noch nicht umgesetzt):**
-- *Ist-Zustand:* Die Orange-Töne stehen an drei Stellen:
-  - in `assets/styles/app.css`, teils als Variablen (`--c-accent`, `--c-accent-strong`, `--c-accent-soft`), teils fest eingetragen (Demo-Hinweis, Platzhalter-Hinweise);
-  - in `templates/pdf/_base.html.twig`, dort fest eingetragen, weil die PDF-Styles inline stehen müssen (ADR-016);
-  - im Favicon und im Logo-SVG in `templates/base.html.twig`.
-- *Farbe:* Zuerst alle fest eingetragenen Orange-Werte durch Variablen ersetzen. Dann steht die Akzentfarbe samt Abstufungen nur noch an zwei Stellen (Web-CSS und PDF-CSS) und lässt sich nach der Wahl des Indigo-Tons an einer Stelle tauschen. Schriftfarben auf Indigo-Flächen werden auf einen Kontrast nach WCAG AA (mindestens 4,5 : 1) geprüft.
+**Farbschema (Changes §16, umgesetzt am 2026-11-28):**
+- Alle Farben stehen als CSS-Variablen an zwei Stellen: in `:root` von `assets/styles/app.css` (Webseiten) und in `:root` von `templates/pdf/_base.html.twig` (PDFs, dort inline, ADR-016). Fest eingetragene Akzentwerte gibt es nicht mehr. Nur das Favicon in `templates/base.html.twig` enthält die Farbe als Hex-Wert, weil ein Data-URI keine Variablen kennt.
+- Hauptton `--c-accent: #7334fa`, dazu `--c-accent-strong` (Hover), `--c-accent-soft` und `--c-accent-border` (helle Flächen), `--c-accent-ink` (Schrift auf hellen Flächen) und `--c-accent-on-dark` (Akzente auf den dunklen Leisten). `--c-primary` verweist auf den Hauptton, damit Links, Filter und Fokus automatisch mitziehen.
+- Hauptbuttons (`.button--primary`) nutzen eigene Variablen `--c-cta*`: Hellgrün `#4ade80` mit dunkelgrüner Schrift und einem dunkleren grünen Rand, damit sich der Button auch auf Weiß abhebt.
+- Die dunklen Leisten (`--c-ink`, `--c-ink-soft`) sind leicht ins Violette verschoben. Die Status-Farben (Grün, Rot, Blau) bleiben unverändert, weil sie eine Bedeutung tragen.
+- Kontraste nach WCAG AA berechnet (Schrift mindestens 4,5 : 1, Ränder und Fokus mindestens 3 : 1). Alle Paare erfüllen das, zum Beispiel Weiß auf dem Hauptton 5,8 : 1, Buttonschrift auf Hellgrün 8,6 : 1, Akzent auf der dunklen Menüleiste 5,9 : 1.
+
+**Geplante Umsetzung des Pixel-Logos (Changes §16, festgelegt am 2026-11-27, noch nicht umgesetzt):**
 - *Logo:*
   - Der Amboss wird als SVG-Pixelgrafik gezeichnet: ein `<rect>` je Pixel auf einem festen Raster (etwa 16 × 16 oder 24 × 24) mit `shape-rendering="crispEdges"`. So bleibt er bei jeder Größe scharf, ohne Rasterbild.
   - Er liegt in einem Twig-Baustein (z. B. `templates/components/_logo.svg.twig`). Titelleiste und PDF-Briefkopf binden ihn inline ein, die PDFs dürfen nichts nachladen (ADR-016). Das Favicon wird daraus als `public/favicon.svg` abgeleitet.
@@ -265,10 +267,10 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 - **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).
 - **Externe Ablage der Backups (ADR-012):** Backups liegen lokal in `var/backups/`. Für einen echten Server fehlt der Upload an ein Ziel außerhalb des Servers, mit derselben Aufbewahrung von 7 Tagen.
 - **Benutzer der Cron-Jobs auf einem Linux-Server (ADR-015):** Jobs und PHP-FPM sollten unter demselben Benutzer laufen, damit keine Rechteprobleme in `var/` entstehen.
-- **Farbwechsel zu Indigo und Pixel-Logo (ADR-014, Changes §16):** geplant, Umsetzung nach Wahl des Indigo-Tons.
+- **Pixel-Logo (ADR-014, Changes §16):** geplant, noch nicht umgesetzt.
 
 **Erledigt am 2026-11-26:** Admin-Passwort-Hash (jetzt ADR-006), IP-Freigabe vs. Vorführbarkeit (ADR-006: kein öffentlicher Demo-Login, IP-Sperre nur im echten Betrieb), Zeitzone (ADR-005, ADR-014: `Europe/Berlin`), Zählerüberlauf (ADR-005).
 
 **Erledigt am 2026-11-27:** Scheduler und Cleanup-Command (ADR-015), PDF-Erzeugung sowie Inhalt und Layout der PDF-Dokumente (ADR-016, Changes §8).
 
-**Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012).
+**Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012), Farbwechsel zum Hauptton `#7334fa` (ADR-014).

@@ -165,21 +165,22 @@ Beide Dokumente sind A4 im Stil eines Geschäftsbriefs: Briefkopf mit Anvil-Logo
 
 **Stornierte Vorgänge:** Das PDF bleibt abrufbar, trägt aber quer über der Seite den Stempel „STORNIERT“.
 
-## 16. Geplante Änderungen am Erscheinungsbild (noch nicht umgesetzt)
+## 16. Erscheinungsbild: Farben und Logo
 
 Festgelegt am 2026-11-27. Layout und Aufbau von Webseiten und PDFs bleiben wie sie sind, es ändern sich nur Farbe und Logo.
 
-**Akzentfarbe: Orange → Indigo.** Alle Orange-Töne der Webseiten und der PDFs werden durch einen grellen, stark blaulastigen Indigo-Ton ersetzt, samt passender hellerer und dunklerer Abstufungen. Betroffen sind zum Beispiel:
-- das Logo-Feld und die Trennlinie im Briefkopf,
-- die Markierung des aktiven Menüpunkts,
-- der Demo-Hinweis,
-- die Fokus-Rahmen,
-- die Karten auf der Startseite „Fix!“,
+**Hauptton `#7334fa` (umgesetzt am 2026-11-28).** Der grelle, blaulastige Indigo-Ton ersetzt alle Orange-Töne der Webseiten und der PDFs, samt hellerer und dunklerer Abstufungen. Er färbt:
+- das Logo-Feld, das Favicon und die Trennlinie im Briefkopf der PDFs,
+- Links, die Markierung des aktiven Menüpunkts und aktive Filter,
+- den Demo-Hinweis, die Fokus-Rahmen und die Eingabefelder beim Bearbeiten,
+- die Karten auf der Startseite „Fix!“ und die Kennzahl-Karten,
 - die Preisfelder in den PDFs.
 
-Der genaue Ton steht noch nicht fest (offener Punkt). Die übrigen Farben (Dunkelblau-Grau der Kopfzeile, Grün/Rot/Blau der Status-Markierungen) sollen zum Indigo passen und werden dabei mit geprüft, auch auf ausreichenden Kontrast.
+**Hellgrüne Buttons.** Die Hauptbuttons (Absenden, Anmelden, Auftrag erstellen, Auftragsabschluss, Bestätigen, „+ Reparaturantrag“ …) sind hellgrün (`#4ade80`) mit dunkelgrüner Schrift und setzen sich so deutlich vom Indigo ab. Nebenbuttons (z. B. „PDF herunterladen“) bleiben weiß, Storno-Buttons rot.
 
-**Neues Anvil-Logo.** Das Logo zeigt künftig einen detaillierteren Amboss als **Pixelgrafik** im Stil von Blockgrafik-Spielen, angelehnt an die Ambosse aus Minecraft. Es wird eine eigene Zeichnung, keine Kopie der Minecraft-Grafik. Das Logo ersetzt das bisherige einfache Amboss-Symbol überall:
+Die dunkle Kopf- und Fußleiste hat einen leichten Violett-Stich bekommen, damit sie zum Hauptton passt. Die Farben der Status-Markierungen (Grün, Rot, Blau) bleiben, weil sie eine Bedeutung tragen. Alle Schrift- und Hintergrundfarben haben ausreichenden Kontrast (WCAG AA). Technisch siehe `ADR_0.0.1.md`, ADR-014.
+
+**Neues Anvil-Logo (noch nicht umgesetzt).** Das Logo zeigt künftig einen detaillierteren Amboss als **Pixelgrafik** im Stil von Blockgrafik-Spielen, angelehnt an die Ambosse aus Minecraft. Es wird eine eigene Zeichnung, keine Kopie der Minecraft-Grafik. Das Logo ersetzt das bisherige einfache Amboss-Symbol überall:
 - in der Titelleiste,
 - im Favicon,
 - im Briefkopf der PDFs.
@@ -196,9 +197,8 @@ Technische Umsetzung siehe `ADR_0.0.1.md`, ADR-014.
 - **Verwendung der E-Mail-Adresse:** E-Mail ist Pflichtfeld, ihre Verwendung ist aber nicht festgelegt. Zu entscheiden: Bestätigungs- oder Status-Mails an den Kunden, oder nur Kontaktmöglichkeit für die Firma? (Hat Auswirkungen auf die Datenschutzerklärung.) Derzeit werden keine E-Mails verschickt.
 - **Captcha:** Laut `ADR_0.0.1.md` (ADR-007) „optional“. Zu entscheiden, ob es in 0.0.1 kommt und welches (datenschutzfreundlich, z. B. selbst gehostet). Derzeit schützen Rate Limiter, Honeypot und CSRF.
 - **Listen ohne Seitenaufteilung:** Die Listen zeigen derzeit alle Einträge. Für die Demo reicht das; bei vielen Einträgen wäre eine Seitenaufteilung nötig.
-- **Genauer Indigo-Ton (Abschnitt 16):** Der Hex-Wert der neuen Akzentfarbe steht noch nicht fest.
-- **Umsetzung von Farbwechsel und Pixel-Logo (Abschnitt 16):** vorgemerkt für später.
+- **Umsetzung des Pixel-Logos (Abschnitt 16):** vorgemerkt für später.
 
 **Entschieden am 2026-11-26:** Datum in den Nummern (Abschnitt 7: deutsche Ortszeit), mehr als 9999 Vorgänge pro Tag (Abschnitt 7: Fehlermeldung), Endpreis (Abschnitt 8 C: Pflichtfeld beim Abschluss), Demo-Zugang (Abschnitt 13: kein öffentlicher Demo-Login).
 
-**Entschieden am 2026-11-28:** Aufbewahrung der Backups (Abschnitt 11: 7 Tage).
+**Entschieden am 2026-11-28:** Aufbewahrung der Backups (Abschnitt 11: 7 Tage), Hauptton `#7334fa` und hellgrüne Buttons (Abschnitt 16).
