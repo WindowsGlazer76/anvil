@@ -7,9 +7,12 @@
     --c-muted: #64707f;
     --c-border: #e1e5ea;
     /* Color scheme (Changes §16): the logo keeps its own color, everything else is
-       gray with green accents; buttons and input fields are mint green. */
-    --c-brand: #6155ff;          /* logo background */
-    --c-brand-light: #8f86ff;    /* lines and section markers: menu, steps, cards, PDF letterhead */
+       gray with green accents; buttons are mint green, input fields white. */
+    /* Logo color and the tones derived from it (Changes §16). Derived exactly:
+       darker = logo color × factor (same R:G:B ratio), lighter = logo color mixed
+       with white (same hue; the ratio itself cannot stay, blue is already 255). */
+    --c-brand: #6155ff;          /* logo background, rgb(97 85 255) */
+    --c-brand-light: #8a81ff;    /* 26 % white: lines and section markers */
     /* Dark title, menu and footer bars: neutral gray without a tint. */
     --c-ink: #1e1e1e;
     --c-ink-soft: #2a2a2a;
@@ -38,9 +41,9 @@
     --c-danger: #b42318;
     --c-danger-soft: #fdecea;
     --c-danger-hover: #c62f22;   /* cancel buttons: lighter on hover, white text stays readable */
-    /* Status "open": a lighter variant of the logo color (Changes §16). */
-    --c-info: #4a3fd6;
-    --c-info-soft: #e9e7ff;
+    /* Status "open", derived from the logo color as above. */
+    --c-info: #4e44cc;           /* logo color × 0.8 */
+    --c-info-soft: #e9e7ff;      /* 86 % white */
 
     --radius: 10px;
     --radius-sm: 6px;
@@ -143,15 +146,6 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
 
 .menubar__logout { margin: 0 0 0 auto; display: flex; }
 .menubar__link--button { color: var(--c-on-ink-muted); }
-
-.demo-banner {
-    background: var(--c-accent-soft);
-    color: var(--c-accent-ink);
-    font-size: 0.85rem;
-    text-align: center;
-    padding: 0.4rem 1rem;
-    border-bottom: 1px solid var(--c-brand-light);
-}
 
 /* ---------- Page ---------- */
 

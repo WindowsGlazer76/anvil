@@ -57,7 +57,7 @@ Für jeden Release werden zwei Dokumentationsdateien geführt:
 ## 5. Demo-Betrieb
 
 - Anvil ist ein Demo-Projekt ohne echten Betreiber. In Formulare gehören keine echten personenbezogenen Daten.
-- Das Projekt wird sichtbar als Demo gekennzeichnet (README und Oberfläche).
+- Das Projekt wird im README als Demo gekennzeichnet. Oberfläche und PDFs tragen keine Demo-Labels (Changes §13); wer die Anwendung vorführt, weist mündlich darauf hin.
 
 ---
 

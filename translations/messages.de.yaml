@@ -9,9 +9,6 @@ nav:
     privacy: Datenschutz
     terms: AGB
 
-demo:
-    banner: 'Demo-Projekt ohne echten Betreiber: Bitte keine echten personenbezogenen Daten eingeben.'
-
 filter:
     label: Filter
     all: Alle
@@ -154,7 +151,6 @@ contact_page:
     banner_email: 'E-Mail:'
 
 legal:
-    placeholder: 'Platzhalter: Der Inhalt wird vom späteren Betreiber bereitgestellt.'
     imprint:
         headline: Impressum
         provider: Angaben gemäß § 5 DDG
@@ -254,7 +250,6 @@ admin:
 pdf:
     page: Seite
     cancelled_stamp: STORNIERT
-    demo_note: 'Demo-Dokument aus dem Portfolio-Projekt Anvil. Es handelt sich nicht um einen echten Auftrag.'
     salutation: 'Guten Tag %name%,'
     download: PDF herunterladen
     error: 'Das PDF konnte gerade nicht erzeugt werden. Bitte versuchen Sie es in einem Moment erneut.'

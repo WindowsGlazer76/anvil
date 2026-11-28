@@ -43,7 +43,7 @@ final class PublicAreaTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', $headline);
         self::assertSelectorExists('.titlebar .brand__name');
-        self::assertSelectorTextContains('.demo-banner', 'Demo-Projekt');
+        self::assertSelectorNotExists('.demo-banner');
         self::assertNoUntranslatedKeys((string) $this->client->getResponse()->getContent());
     }
 

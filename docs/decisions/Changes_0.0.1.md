@@ -129,13 +129,13 @@ Impressum, Datenschutzerklärung und AGB werden als Platzhalter angelegt und sin
 
 ## 13. Demo-Charakter
 
-Anvil ist ein Demo-Projekt ohne echten Betreiber. In der Oberfläche und im README wird darauf hingewiesen, keine echten Daten einzugeben.
+Anvil ist ein Demo-Projekt ohne echten Betreiber. Das README weist darauf hin, keine echten Daten einzugeben. **Oberfläche und PDFs tragen seit 2026-11-28 keine Demo- und Platzhalter-Labels mehr** (kein Demo-Hinweis unter der Menüleiste, kein Demo-Hinweis am Ende der PDFs, kein Platzhalter-Hinweis auf Impressum und Datenschutz). Eine Ausnahme ist die AGB-Fassung vom 2026-11-26: Sie ist versioniert und darf nicht mehr geändert werden (ADR-009), ihr Platzhalter-Hinweis bleibt deshalb stehen.
 
 Es gibt keinen öffentlichen Demo-Zugang zum Firmenbereich. Bei Vorführungen zeigt der Entwickler den Firmenbereich selbst (technisch: `ADR_0.0.1.md`, ADR-006).
 
 ## 14. Oberfläche
 
-**Auf jeder Seite:** Eine oben fixierte Titelleiste mit dem Schriftzug „Anvil“ und darunter dem Namen der Firma, darunter die Menüleiste. Jede Seite hat eine kurze, prägnante Überschrift. Im Footer stehen Impressum, Datenschutz und AGB, darüber ein Demo-Hinweis.
+**Auf jeder Seite:** Eine oben fixierte Titelleiste mit dem Schriftzug „Anvil“ und darunter dem Namen der Firma, darunter die Menüleiste. Jede Seite hat eine kurze, prägnante Überschrift. Im Footer stehen Impressum, Datenschutz und AGB.
 
 **Kundenbereich** (Menü: „Fix!“, „Kontakt“, „Impressum“):
 - **Fix!** ist die Startseite (`/` leitet auf `/fix` weiter). Zwei große Schaltflächen führen zu Reparatur und Wartung.
@@ -156,7 +156,7 @@ Es gibt keinen öffentlichen Demo-Zugang zum Firmenbereich. Bei Vorführungen ze
 
 ## 15. PDF-Dokumente
 
-Beide Dokumente sind A4 im Stil eines Geschäftsbriefs: Briefkopf mit Anvil-Logo und Firmenadresse, Absenderzeile und Kundenadresse (passend für ein Fensterkuvert), rechts ein Block mit den Nummern, unten auf jeder Seite eine Fußzeile mit Firmenadresse, Dokumentnummer und Seitenzahl. Ein Hinweis am Ende kennzeichnet sie als Demo-Dokumente.
+Beide Dokumente sind A4 im Stil eines Geschäftsbriefs: Briefkopf mit Anvil-Logo und Firmenadresse, Absenderzeile und Kundenadresse (passend für ein Fensterkuvert), rechts ein Block mit den Nummern, unten auf jeder Seite eine Fußzeile mit Firmenadresse, Dokumentnummer und Seitenzahl.
 
 **Auftrag (Reparatur- bzw. Wartungsauftrag):**
 - Nummern: Auftrag, Datum, Antrag, Kontaktformular.
@@ -182,12 +182,12 @@ Festgelegt am 2026-11-27, überarbeitet am 2026-11-28. Layout und Aufbau von Web
 
 **Logo-Farbe `#6155ff`.** Nur das Logo behält eine Signature-Farbe: Das Feld hinter dem Amboss ist `#6155ff`, in der Titelleiste, im Favicon und im Briefkopf der PDFs. Daneben gibt es nur zwei Ableitungen: die Linien und Bereichsmarkierungen in einer helleren Variante (siehe unten) und den Status „Offen“. Sonst gibt es keine violetten Akzente.
 
-**Linien und Bereichsmarkierungen in hellem Logo-Ton `#8f86ff`** (festgelegt am 2026-11-28): die Markierung des aktiven Menüpunkts, die Linie unter dem Demo-Hinweis, der linke Rand der Schritte auf „Fix!“, der obere Rand der neutralen Kennzahl-Karten und in den PDFs die Trennlinie unter dem Briefkopf und der linke Rand der Preisfelder. Feine graue Trennlinien (Tabellen, Abschnittsüberschriften im PDF) bleiben grau.
+**Linien und Bereichsmarkierungen in hellem Logo-Ton `#8a81ff`** (festgelegt am 2026-11-28): die Markierung des aktiven Menüpunkts, der linke Rand der Schritte auf „Fix!“, der obere Rand der neutralen Kennzahl-Karten und in den PDFs die Trennlinie unter dem Briefkopf und der linke Rand der Preisfelder. Feine graue Trennlinien (Tabellen, Abschnittsüberschriften im PDF) bleiben grau.
 
 **Grau mit grünen Akzenten.** Kopf-, Menü- und Fußleiste sind **rein neutrales** Dunkelgrau ohne Farbstich (`#1e1e1e` und `#2a2a2a`, korrigiert am 2026-11-28; vorher leicht getönt). Grün färbt:
 - Links (dunkles Grün) und die Fokus-Rahmen,
-- den Demo-Hinweis und die Symbole der Karten auf der Startseite „Fix!“,
-- in den PDFs den Hintergrund der Preisfelder und den Demo-Hinweis.
+- die Symbole der Karten auf der Startseite „Fix!“,
+- in den PDFs den Hintergrund der Preisfelder.
 
 **Buttons Minzgrün** (`#4cc095`), mit dunkler Schrift; Ausnahme sind die roten Storno-Buttons. **Jeder Button wird beim Überfahren heller.**
 - Hauptbuttons (Absenden, Anmelden, Auftrag erstellen, Auftragsabschluss, Bestätigen, „+ Reparaturantrag“ …): kräftiges Minz.
@@ -199,6 +199,12 @@ Festgelegt am 2026-11-27, überarbeitet am 2026-11-28. Layout und Aufbau von Web
 **Eingabefelder weiß** (korrigiert am 2026-11-28; Minzgrün für Felder war ein Versehen): weißer Hintergrund mit grauem Rand, beim Tippen ein grüner Rand mit grünem Schimmer.
 
 Status-Markierungen: „Offen“ ist eine hellere Variante der Logo-Farbe (Hellviolett statt des früheren Blaus), damit nicht zu viele verschiedene Farbtöne nebeneinander stehen; „Abgeschlossen“ bleibt grün, „Storno“ grau. Alle Schrift- und Hintergrundfarben haben ausreichenden Kontrast (WCAG AA).
+
+**Alle Indigo-Töne sind aus `#6155ff` abgeleitet** (geprüft am 2026-11-28; vorher waren sie nur nach Augenmaß gewählt und wichen leicht ab). Dunklere Töne entstehen durch Multiplizieren aller drei Kanäle mit demselben Faktor und haben damit dasselbe RGB-Verhältnis 97 : 85 : 255 (bis auf Rundung auf ganze Werte). Hellere Töne können dieses Verhältnis nicht behalten, weil Blau schon den Höchstwert 255 hat; sie entstehen durch Mischen mit Weiß und behalten so denselben Farbton. Verwendet werden:
+- `#6155ff` Logo-Feld (Original),
+- `#8a81ff` Linien und Bereichsmarkierungen (26 % Weiß),
+- `#4e44cc` Schrift von „Offen“ (Faktor 0,8),
+- `#e9e7ff` Hintergrund von „Offen“ (86 % Weiß).
 
 **Anvil-Logo (umgesetzt am 2026-11-28).** Das Logo zeigt einen detaillierteren Amboss als **Pixelgrafik** (16 × 16 Pixel) im Stil von Blockgrafik-Spielen, angelehnt an die Ambosse aus Minecraft: Arbeitsfläche mit Horn und Loch, schmaler Hals, breiter Fuß, in fünf Grautönen mit dunklem Umriss. Es ist eine eigene Zeichnung, keine Kopie der Minecraft-Grafik. Es ersetzt das alte Symbol in der Titelleiste, im Favicon und im Briefkopf der PDFs.
 

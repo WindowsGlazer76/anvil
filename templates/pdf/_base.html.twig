@@ -6,7 +6,7 @@
     {# All CSS inline: Gotenberg may not load anything from the network (ADR-016). #}
     <style>
         /* Same colors as the web pages (assets/styles/app.css, Changes §16): logo color, gray, green. */
-        :root { --brand: #6155ff; --brand-light: #8f86ff; --accent: #2f9e76; --accent-soft: #e6f7ef; --accent-ink: #14533d; }
+        :root { --brand: #6155ff; --brand-light: #8a81ff; --accent: #2f9e76; --accent-soft: #e6f7ef; --accent-ink: #14533d; }
         * { box-sizing: border-box; }
         html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         body { margin: 0; font-family: "Noto Sans", "Liberation Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1c2430; }
@@ -64,7 +64,6 @@
         .signature { flex: 1; border-top: 0.8pt solid #1c2430; padding-top: 1.2mm; font-size: 8.5pt; color: #64707f; }
 
         .badge { display: inline-block; padding: 0.6mm 2.5mm; border-radius: 10mm; font-size: 8pt; font-weight: 700; background: #e7f6ec; color: #15803d; }
-        .demo-note { margin-top: 5mm; padding: 2mm 3mm; font-size: 7.5pt; color: var(--accent-ink); background: var(--accent-soft); border-radius: 1.5mm; }
 
         /* Shown on cancelled documents. */
         .stamp { position: fixed; top: 105mm; left: 0; right: 0; text-align: center; transform: rotate(-18deg); font-size: 64pt; font-weight: 900; letter-spacing: 0.1em; color: rgba(180, 35, 24, 0.16); pointer-events: none; }
@@ -109,6 +108,5 @@
 
     {% block content %}{% endblock %}
 
-    <p class="demo-note">{{ 'pdf.demo_note'|trans }}</p>
 </body>
 </html>
