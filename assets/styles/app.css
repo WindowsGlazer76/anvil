@@ -27,7 +27,8 @@
     --c-mint-border: #2f9e76;    /* at least 3:1 against white */
     --c-mint-soft: #dcf4e9;      /* secondary buttons and filters */
     --c-mint-soft-hover: #eefaf5;
-    --c-mint-field: #f2fbf7;     /* input fields */
+    /* Input fields are white with a gray border; only the focus is green. */
+    --c-field-border: #8b95a1;   /* at least 3:1 against white */
     --c-mint-text: #05301f;
     --c-success: #15803d;
     --c-success-soft: #e7f6ec;
@@ -257,13 +258,13 @@ fieldset.card > legend + * { clear: both; }
     padding: 0.62rem 0.75rem;
     font: inherit;
     color: inherit;
-    background: var(--c-mint-field);
-    border: 1px solid var(--c-mint-border);
+    background: #fff;
+    border: 1px solid var(--c-field-border);
     border-radius: var(--radius-sm);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.input:hover { border-color: var(--c-accent-strong); }
-.input:focus { outline: none; background: #fff; border-color: var(--c-accent-strong); box-shadow: 0 0 0 3px rgb(62 180 137 / 35%); }
+.input:hover { border-color: var(--c-muted); }
+.input:focus { outline: none; border-color: var(--c-accent-strong); box-shadow: 0 0 0 3px rgb(62 180 137 / 35%); }
 textarea.input { resize: vertical; min-height: 7rem; }
 input[type="file"].input { padding: 0.5rem; cursor: pointer; }
 input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding: 0.4rem 0.8rem; font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--c-mint-text); background: var(--c-mint); border: 1px solid var(--c-mint-border); border-radius: var(--radius-sm); cursor: pointer; }

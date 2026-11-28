@@ -187,12 +187,14 @@ Festgelegt am 2026-11-27, überarbeitet am 2026-11-28. Layout und Aufbau von Web
 - den Demo-Hinweis, die Karten auf der Startseite „Fix!“ und die Schritte darunter, die Kennzahl-Karten,
 - in den PDFs die Trennlinie im Briefkopf, die Preisfelder und den Demo-Hinweis.
 
-**Buttons und Eingabefelder Minzgrün** (`#4cc095`), mit dunkler Schrift; Ausnahme sind die roten Storno-Buttons. **Jeder Button wird beim Überfahren heller.**
+**Buttons Minzgrün** (`#4cc095`), mit dunkler Schrift; Ausnahme sind die roten Storno-Buttons. **Jeder Button wird beim Überfahren heller.**
 - Hauptbuttons (Absenden, Anmelden, Auftrag erstellen, Auftragsabschluss, Bestätigen, „+ Reparaturantrag“ …): kräftiges Minz.
 - Nebenbuttons (z. B. „PDF herunterladen“) und die Filter in den Listen: helles Minz mit Minz-Rand; der aktive Filter kräftiges Minz.
 - Storno-Buttons: Rot (`#b42318`) mit weißer Schrift, damit ein Storno sofort als solches erkennbar ist.
 - In der Antragsliste des Firmenbereichs stehen „+ Reparaturantrag“ und „+ Wartungsantrag“ rechts in derselben Zeile wie die Filter und sind genauso hoch.
-- Eingabefelder: zart minzgrüner Hintergrund mit Minz-Rand, beim Tippen weiß mit kräftigerem Rand. Auch der Knopf „Dateien auswählen“ bei den Fotos ist Minz.
+- Der Knopf „Dateien auswählen“ bei den Fotos ist ebenfalls Minz.
+
+**Eingabefelder weiß** (korrigiert am 2026-11-28; Minzgrün für Felder war ein Versehen): weißer Hintergrund mit grauem Rand, beim Tippen ein grüner Rand mit grünem Schimmer.
 
 Status-Markierungen: „Offen“ ist eine hellere Variante der Logo-Farbe (Hellviolett statt des früheren Blaus), damit nicht zu viele verschiedene Farbtöne nebeneinander stehen; „Abgeschlossen“ bleibt grün, „Storno“ grau. Alle Schrift- und Hintergrundfarben haben ausreichenden Kontrast (WCAG AA).
 
