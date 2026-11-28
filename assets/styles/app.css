@@ -8,10 +8,13 @@
     --c-border: #e1e5ea;
     /* Color scheme (Changes §16): the logo keeps its own color, everything else is
        gray with green accents; buttons and input fields are mint green. */
-    --c-brand: #6155ff;          /* logo background only */
-    /* Dark title, menu and footer bars: neutral gray. */
-    --c-ink: #1b1f24;
-    --c-ink-soft: #272c33;
+    --c-brand: #6155ff;          /* logo background */
+    --c-brand-light: #8f86ff;    /* lines and section markers: menu, steps, cards, PDF letterhead */
+    /* Dark title, menu and footer bars: neutral gray without a tint. */
+    --c-ink: #1e1e1e;
+    --c-ink-soft: #2a2a2a;
+    --c-on-ink: #d4d4d4;         /* text and links on the bars */
+    --c-on-ink-muted: #a8a8a8;
     /* Green accents: links, focus, active states, highlights. */
     --c-accent: #2f9e76;
     --c-accent-strong: #1f7a5a;  /* links, text on white */
@@ -107,7 +110,7 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
 
 .brand__text { display: flex; flex-direction: column; }
 .brand__name { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1.1; }
-.brand__company { font-size: 0.8rem; color: #b9c2cf; letter-spacing: 0.04em; text-transform: uppercase; }
+.brand__company { font-size: 0.8rem; color: var(--c-on-ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
 
 .menubar { background: var(--c-ink-soft); }
 .menubar__inner {
@@ -123,7 +126,7 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
     flex: none;
     display: inline-block;
     padding: 0.75rem 0.9rem;
-    color: #d5dbe4;
+    color: var(--c-on-ink);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.95rem;
@@ -136,10 +139,10 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
     cursor: pointer;
 }
 .menubar__link:hover { color: #fff; }
-.menubar__link.is-active { color: #fff; border-bottom-color: var(--c-accent-on-dark); }
+.menubar__link.is-active { color: #fff; border-bottom-color: var(--c-brand-light); }
 
 .menubar__logout { margin: 0 0 0 auto; display: flex; }
-.menubar__link--button { color: #aeb7c4; }
+.menubar__link--button { color: var(--c-on-ink-muted); }
 
 .demo-banner {
     background: var(--c-accent-soft);
@@ -147,7 +150,7 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
     font-size: 0.85rem;
     text-align: center;
     padding: 0.4rem 1rem;
-    border-bottom: 1px solid var(--c-accent-border);
+    border-bottom: 1px solid var(--c-brand-light);
 }
 
 /* ---------- Page ---------- */
@@ -239,7 +242,7 @@ fieldset.card > legend + * { clear: both; }
 .choice__cta { margin-top: auto; padding-top: 0.75rem; font-weight: 700; color: var(--c-primary); }
 
 .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; color: var(--c-muted); }
-.steps li { padding: 1rem 1.1rem; border-left: 3px solid var(--c-accent); background: var(--c-surface); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.steps li { padding: 1rem 1.1rem; border-left: 3px solid var(--c-brand-light); background: var(--c-surface); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .steps strong { color: var(--c-text); display: block; }
 
 /* ---------- Forms ---------- */
@@ -295,7 +298,7 @@ input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding:
     padding: 1.25rem 1.5rem;
     border-radius: var(--radius);
     background: var(--c-ink);
-    color: #e6eaf0;
+    color: #e6e6e6;
 }
 .contact-banner p { margin: 0.2rem 0; }
 .contact-banner__title { font-weight: 700; color: #fff; margin-bottom: 0.5rem !important; }
@@ -409,15 +412,15 @@ input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding:
 .stat__label { color: var(--c-muted); font-size: 0.9rem; }
 .stat--open { border-top-color: var(--c-info); }
 .stat--done { border-top-color: var(--c-success); }
-.stat--cancelled { border-top-color: #9aa4b1; }
-.stat--neutral { border-top-color: var(--c-accent); }
+.stat--cancelled { border-top-color: #a3a3a3; }
+.stat--neutral { border-top-color: var(--c-brand-light); }
 
 /* ---------- Footer ---------- */
 
-.footer { background: var(--c-ink); color: #9aa4b1; font-size: 0.85rem; }
+.footer { background: var(--c-ink); color: var(--c-on-ink-muted); font-size: 0.85rem; }
 .footer__inner { max-width: var(--content); margin: 0 auto; padding: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
 .footer__links { display: flex; gap: 1.25rem; }
-.footer a { color: #d5dbe4; text-decoration: none; }
+.footer a { color: var(--c-on-ink); text-decoration: none; }
 .footer a:hover { color: var(--c-accent-on-dark); }
 
 /* ---------- Small screens ---------- */

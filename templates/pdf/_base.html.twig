@@ -6,13 +6,13 @@
     {# All CSS inline: Gotenberg may not load anything from the network (ADR-016). #}
     <style>
         /* Same colors as the web pages (assets/styles/app.css, Changes §16): logo color, gray, green. */
-        :root { --brand: #6155ff; --accent: #2f9e76; --accent-soft: #e6f7ef; --accent-ink: #14533d; }
+        :root { --brand: #6155ff; --brand-light: #8f86ff; --accent: #2f9e76; --accent-soft: #e6f7ef; --accent-ink: #14533d; }
         * { box-sizing: border-box; }
         html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         body { margin: 0; font-family: "Noto Sans", "Liberation Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1c2430; }
         h1, h2, h3, p { margin: 0; }
 
-        .letterhead { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 4mm; border-bottom: 2px solid var(--accent); }
+        .letterhead { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 4mm; border-bottom: 2px solid var(--brand-light); }
         .brand { display: flex; align-items: center; gap: 3mm; }
         .brand__mark { width: 12mm; height: 12mm; border-radius: 3mm; background: var(--brand); display: flex; align-items: center; justify-content: center; }
         .brand__name { font-size: 20pt; font-weight: 800; letter-spacing: 0.02em; line-height: 1; }
@@ -47,7 +47,7 @@
         .mono { font-family: "Noto Sans Mono", "Liberation Mono", monospace; font-size: 9.5pt; }
         .nowrap { white-space: nowrap; }
 
-        .amount { display: flex; justify-content: space-between; align-items: baseline; padding: 3mm 4mm; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 1.5mm; }
+        .amount { display: flex; justify-content: space-between; align-items: baseline; padding: 3mm 4mm; background: var(--accent-soft); border-left: 3px solid var(--brand-light); border-radius: 1.5mm; }
         .amount__label { font-weight: 700; }
         .amount__value { font-size: 15pt; font-weight: 800; }
         .amount + .amount { margin-top: 2mm; }

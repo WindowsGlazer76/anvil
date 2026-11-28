@@ -180,12 +180,14 @@ Festgelegt am 2026-11-27, überarbeitet am 2026-11-28. Layout und Aufbau von Web
 
 **Verlauf:** Am 2026-11-28 wurde zuerst `#7334fa` als Hauptton für alle Akzente umgesetzt, mit hellgrünen Hauptbuttons. Noch am selben Tag wurde das ersetzt durch das folgende Schema.
 
-**Logo-Farbe `#6155ff`.** Nur das Logo behält eine Signature-Farbe: Das Feld hinter dem Amboss ist `#6155ff`, in der Titelleiste, im Favicon und im Briefkopf der PDFs. Sonst gibt es auf Webseiten und in PDFs **keine violetten Akzente**.
+**Logo-Farbe `#6155ff`.** Nur das Logo behält eine Signature-Farbe: Das Feld hinter dem Amboss ist `#6155ff`, in der Titelleiste, im Favicon und im Briefkopf der PDFs. Daneben gibt es nur zwei Ableitungen: die Linien und Bereichsmarkierungen in einer helleren Variante (siehe unten) und den Status „Offen“. Sonst gibt es keine violetten Akzente.
 
-**Grau mit grünen Akzenten.** Kopf-, Menü- und Fußleiste sind neutral dunkelgrau. Grün färbt:
-- Links (dunkles Grün), die Markierung des aktiven Menüpunkts und die Fokus-Rahmen,
-- den Demo-Hinweis, die Karten auf der Startseite „Fix!“ und die Schritte darunter, die Kennzahl-Karten,
-- in den PDFs die Trennlinie im Briefkopf, die Preisfelder und den Demo-Hinweis.
+**Linien und Bereichsmarkierungen in hellem Logo-Ton `#8f86ff`** (festgelegt am 2026-11-28): die Markierung des aktiven Menüpunkts, die Linie unter dem Demo-Hinweis, der linke Rand der Schritte auf „Fix!“, der obere Rand der neutralen Kennzahl-Karten und in den PDFs die Trennlinie unter dem Briefkopf und der linke Rand der Preisfelder. Feine graue Trennlinien (Tabellen, Abschnittsüberschriften im PDF) bleiben grau.
+
+**Grau mit grünen Akzenten.** Kopf-, Menü- und Fußleiste sind **rein neutrales** Dunkelgrau ohne Farbstich (`#1e1e1e` und `#2a2a2a`, korrigiert am 2026-11-28; vorher leicht getönt). Grün färbt:
+- Links (dunkles Grün) und die Fokus-Rahmen,
+- den Demo-Hinweis und die Symbole der Karten auf der Startseite „Fix!“,
+- in den PDFs den Hintergrund der Preisfelder und den Demo-Hinweis.
 
 **Buttons Minzgrün** (`#4cc095`), mit dunkler Schrift; Ausnahme sind die roten Storno-Buttons. **Jeder Button wird beim Überfahren heller.**
 - Hauptbuttons (Absenden, Anmelden, Auftrag erstellen, Auftragsabschluss, Bestätigen, „+ Reparaturantrag“ …): kräftiges Minz.
