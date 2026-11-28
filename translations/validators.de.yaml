@@ -2,3 +2,7 @@
 validation:
     phone: 'Bitte geben Sie eine gültige Telefonnummer ein (Ziffern, Leerzeichen, + ( ) / -).'
     honeypot: 'Die Anfrage konnte nicht verarbeitet werden.'
+    images_count: 'Bitte wählen Sie höchstens {{ limit }} Fotos aus.'
+    image_type: 'Bitte nur Fotos im Format JPEG, PNG oder WebP hochladen.'
+    image_size: 'Ein Foto darf höchstens {{ limit }} {{ suffix }} groß sein.'
+    image_upload: 'Das Foto konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.'

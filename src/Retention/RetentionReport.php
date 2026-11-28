@@ -14,11 +14,14 @@ final readonly class RetentionReport
         public int $deletedStandaloneContactForms,
         public int $anonymizedIpAddresses,
         public bool $dryRun,
+        public int $deletedImages = 0,
+        public int $deletedOrphanedImageFiles = 0,
     ) {
     }
 
     public function isEmpty(): bool
     {
-        return 0 === $this->anonymizedIpAddresses + $this->deletedRequests + $this->deletedStandaloneContactForms;
+        return 0 === $this->anonymizedIpAddresses + $this->deletedRequests + $this->deletedStandaloneContactForms
+            + $this->deletedImages + $this->deletedOrphanedImageFiles;
     }
 }

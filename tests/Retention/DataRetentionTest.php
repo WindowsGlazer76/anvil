@@ -6,6 +6,7 @@ namespace App\Tests\Retention;
 
 use App\Retention\DataRetention;
 use App\Tests\ResetsDatabase;
+use App\Tests\UsesPhotos;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -17,6 +18,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 final class DataRetentionTest extends KernelTestCase
 {
     use ResetsDatabase;
+    use UsesPhotos;
 
     private Connection $connection;
     private DataRetention $retention;
@@ -29,6 +31,7 @@ final class DataRetentionTest extends KernelTestCase
         $this->retention = self::getContainer()->get(DataRetention::class);
         $this->now = new \DateTimeImmutable('2026-12-31 12:00:00', new \DateTimeZone('UTC'));
         self::resetDatabase($this->connection);
+        self::resetUploads();
     }
 
     public function testAppliesExactlyTheRetentionRules(): void
@@ -104,6 +107,31 @@ final class DataRetentionTest extends KernelTestCase
         self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM contact_form'));
     }
 
+    public function testDeletesPhotosOfDeletedRequestsAndOrphanedFiles(): void
+    {
+        $old = $this->insertRequest('AN-OLD-OPEN', 'OPEN', $this->insertContactForm('KF-REQ-OLD', daysAgo: 31, ip: null), daysAgo: 31);
+        $recent = $this->insertRequest('AN-RECENT', 'OPEN', $this->insertContactForm('KF-REQ-RECENT', daysAgo: 29, ip: null), daysAgo: 29);
+        $this->insertImage($old, 'AN-OLD-OPEN_1.png');
+        $this->insertImage($old, 'AN-OLD-OPEN_2.png', position: 2);
+        $this->insertImage($recent, 'AN-RECENT_1.png');
+        // Files without a record: an old leftover and one that is being saved right now.
+        $this->writeFile('LEFTOVER.png', $this->now->modify('-2 hours'));
+        $this->writeFile('IN-PROGRESS.png', $this->now->modify('-10 minutes'));
+
+        // Dry run: exact numbers, but every file is still there.
+        $dryRun = $this->retention->apply($this->now, dryRun: true);
+        self::assertSame(2, $dryRun->deletedImages);
+        self::assertSame(1, $dryRun->deletedOrphanedImageFiles);
+        self::assertCount(5, self::uploadedFiles());
+
+        $report = $this->retention->apply($this->now);
+
+        self::assertSame(2, $report->deletedImages);
+        self::assertSame(1, $report->deletedOrphanedImageFiles);
+        self::assertSame(['AN-RECENT_1.png', 'IN-PROGRESS.png'], self::uploadedFiles());
+        self::assertSame(['AN-RECENT_1.png'], $this->connection->fetchFirstColumn('SELECT filename FROM request_image'));
+    }
+
     /**
      * Ages are relative to $this->now (2026-12-31 12:00 UTC).
      */
@@ -150,6 +178,26 @@ final class DataRetentionTest extends KernelTestCase
              RETURNING id",
             ['number' => $number, 'status' => $status, 'created' => $this->ago($daysAgo), 'contact' => $contactFormId],
         );
+    }
+
+    private function insertImage(int $requestId, string $filename, int $position = 1): void
+    {
+        $this->connection->executeStatement(
+            "INSERT INTO request_image (service_request_id, position, filename, mime_type, size, created_at)
+             VALUES (:request, :position, :filename, 'image/png', 1, :created)",
+            ['request' => $requestId, 'position' => $position, 'filename' => $filename, 'created' => $this->ago(30)],
+        );
+        $this->writeFile($filename, $this->now->modify('-30 days'));
+    }
+
+    private function writeFile(string $filename, \DateTimeImmutable $modifiedAt): void
+    {
+        if (!is_dir(self::uploadDir())) {
+            mkdir(self::uploadDir(), 0o700, true);
+        }
+        $path = self::uploadDir().'/'.$filename;
+        file_put_contents($path, 'x');
+        touch($path, $modifiedAt->getTimestamp());
     }
 
     private function ago(int $days): string

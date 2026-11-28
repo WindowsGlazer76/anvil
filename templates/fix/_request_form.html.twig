@@ -10,6 +10,11 @@
     </fieldset>
 
     <fieldset class="card">
+        <legend class="card__title">{{ 'request.images_legend'|trans }}</legend>
+        {{ form_row(form.images) }}
+    </fieldset>
+
+    <fieldset class="card">
         <legend class="card__title">{{ 'contact.section_title'|trans }}</legend>
         {{ form_errors(form.contactForm) }}
         <div class="grid-2">

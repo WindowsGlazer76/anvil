@@ -46,6 +46,7 @@ Den ausgegebenen Hash in `.env.local` eintragen, in einfachen Anführungszeichen
 | Symfony-Cache leeren | `docker compose exec php bin/console cache:clear` |
 | Shell im PHP-Container | `docker compose exec php sh` |
 | Installierte Crontab anzeigen | `docker compose exec cron cat /etc/crontabs/root` |
+| Hochgeladene Fotos anzeigen | `docker compose exec php ls -l var/uploads/requests` |
 
 ## 4. Datenbereinigung (Löschfristen)
 
@@ -58,7 +59,7 @@ Läuft automatisch jede Nacht um 02:00 UTC (Changes §11, ADR-015). Von Hand:
 
 ## 5. Backups
 
-Läuft automatisch jede Nacht um 02:30 UTC und behält 7 Tage (ADR-012, Runbook §4). Backups liegen in `var/backups/`.
+Läuft automatisch jede Nacht um 02:30 UTC und behält 7 Tage (ADR-012, Runbook §4). Backups liegen in `var/backups/`, je Lauf zwei Dateien: `anvil-<zeit>.dump` (Datenbank) und `anvil-<zeit>.images.tar` (Fotos der Anträge). Die Wiederherstellung spielt beide ein.
 
 | Zweck | Befehl |
 |---|---|

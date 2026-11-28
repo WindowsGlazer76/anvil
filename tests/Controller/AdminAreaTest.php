@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Entity\ContactForm;
+use App\Entity\ServiceRequest;
+use App\Enum\ContactSource;
+use App\Enum\RequestType;
+use App\Form\Data\OrderCreationData;
 use App\Tests\ResetsDatabase;
+use App\Tests\UsesPhotos;
+use App\Workflow\ServiceWorkflow;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -15,6 +22,7 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 final class AdminAreaTest extends WebTestCase
 {
     use ResetsDatabase;
+    use UsesPhotos;
 
     private KernelBrowser $client;
     private Connection $connection;
@@ -24,6 +32,7 @@ final class AdminAreaTest extends WebTestCase
         $this->client = self::createClient();
         $this->connection = self::getContainer()->get(Connection::class);
         self::resetDatabase($this->connection);
+        self::resetUploads();
     }
 
     #[DataProvider('adminPages')]
@@ -157,6 +166,78 @@ final class AdminAreaTest extends WebTestCase
      * Uses the real user from the configured provider. A hand-made user object would
      * differ from the refreshed one and Symfony would log it out on the next request.
      */
+    public function testPhotosAreShownOnRequestAndOrderAndServedOnlyToAdmins(): void
+    {
+        $workflow = self::getContainer()->get(ServiceWorkflow::class);
+        $request = $this->newRequest();
+        $workflow->submitRequest($request, ContactSource::Web, null, [self::photo()]);
+        $filename = self::fetchString($this->connection, 'SELECT filename FROM request_image');
+
+        // The order reaches the photos through its request (Changes §8 A). Created
+        // before the first HTTP request, which reboots the kernel.
+        $data = new OrderCreationData();
+        $data->estimatedPrice = '49.00';
+        $data->inboundTrackingNumber = '00340434161234567890';
+        $data->inboundLabelInvoiceNumber = 'LBL-1';
+        $order = $workflow->createOrder($request, $data);
+
+        $url = '/admin/fotos/'.$filename;
+
+        // Not logged in: no photo.
+        $this->client->request('GET', $url);
+        self::assertResponseRedirects('/admin/login');
+
+        $this->logIn();
+        $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'image/png');
+        self::assertResponseHeaderSame('X-Content-Type-Options', 'nosniff');
+        self::assertStringContainsString('sandbox', (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+
+        // Unknown names are not served, even if a file with that name existed.
+        $this->client->request('GET', '/admin/fotos/AN-R-000000000000_2026.01.01-00.00.00_1.png');
+        self::assertResponseStatusCodeSame(404);
+
+        $this->client->request('GET', '/admin/antraege/'.$request->getNumber());
+        self::assertSelectorExists('.gallery img[src="'.$url.'"]');
+
+        $this->client->request('GET', '/admin/auftraege/'.$order->getNumber());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.gallery img[src="'.$url.'"]');
+        self::assertSelectorTextContains('.gallery__caption', $filename);
+    }
+
+    public function testRequestWithoutPhotosSaysSo(): void
+    {
+        $request = $this->newRequest();
+        self::getContainer()->get(ServiceWorkflow::class)->submitRequest($request, ContactSource::Manual, null);
+
+        $this->logIn();
+        $this->client->request('GET', '/admin/antraege/'.$request->getNumber());
+
+        self::assertSelectorTextContains('main', 'Keine Fotos angehängt.');
+    }
+
+    private function newRequest(): ServiceRequest
+    {
+        $contactForm = new ContactForm();
+        $contactForm->setFirstName('Erika');
+        $contactForm->setLastName('Mustermann');
+        $contactForm->setStreet('Musterstraße 1');
+        $contactForm->setPostalCode('12345');
+        $contactForm->setCity('Musterstadt');
+        $contactForm->setCountry('Deutschland');
+        $contactForm->setMobilePhone('0170 0000000');
+        $contactForm->setEmail('erika@example.com');
+
+        $request = new ServiceRequest(RequestType::Repair, $contactForm);
+        $request->setDevice('Kaffeevollautomat');
+        $request->setDescription('Mahlwerk blockiert.');
+
+        return $request;
+    }
+
     private function logIn(): void
     {
         /** @var UserProviderInterface<UserInterface> $provider */

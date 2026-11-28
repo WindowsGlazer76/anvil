@@ -1,0 +1,19 @@
+{# Photos of a request (ADR-018). Used on the request and the order detail page.
+   Expects: request (ServiceRequest). #}
+<section class="card">
+    <h2 class="card__title">{{ 'request.images'|trans }}</h2>
+    {% if request.images is empty %}
+        <p class="muted">{{ 'request.no_images'|trans }}</p>
+    {% else %}
+        <ul class="gallery">
+            {% for image in request.images %}
+                <li class="gallery__item">
+                    <a class="gallery__link" href="{{ path('admin_image', {filename: image.filename}) }}" target="_blank" rel="noopener">
+                        <img class="gallery__image" src="{{ path('admin_image', {filename: image.filename}) }}" alt="{{ 'request.images'|trans }} {{ image.position }}" loading="lazy">
+                    </a>
+                    <div class="gallery__caption">{{ image.filename }}</div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>

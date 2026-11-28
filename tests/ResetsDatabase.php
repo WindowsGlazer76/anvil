@@ -54,7 +54,7 @@ trait ResetsDatabase
     protected static function resetDatabase(Connection $connection): void
     {
         $connection->executeStatement(
-            'TRUNCATE order_completion, service_order, service_request, contact_form, number_counter RESTART IDENTITY CASCADE',
+            'TRUNCATE request_image, order_completion, service_order, service_request, contact_form, number_counter RESTART IDENTITY CASCADE',
         );
     }
 }

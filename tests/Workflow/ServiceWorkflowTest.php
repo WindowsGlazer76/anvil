@@ -14,11 +14,13 @@ use App\Enum\RequestType;
 use App\Form\Data\OrderCompletionData;
 use App\Form\Data\OrderCreationData;
 use App\Tests\ResetsDatabase;
+use App\Tests\UsesPhotos;
 use App\Workflow\InvalidTransitionException;
 use App\Workflow\ServiceWorkflow;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * Status transitions from Changes §9.
@@ -26,6 +28,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 final class ServiceWorkflowTest extends KernelTestCase
 {
     use ResetsDatabase;
+    use UsesPhotos;
 
     private ServiceWorkflow $workflow;
     private EntityManagerInterface $entityManager;
@@ -146,7 +149,27 @@ final class ServiceWorkflowTest extends KernelTestCase
         );
     }
 
-    private function submitRequest(RequestType $type, ContactSource $source = ContactSource::Web): ServiceRequest
+    public function testFailedSubmissionLeavesNoRecordsAndNoFiles(): void
+    {
+        self::resetUploads();
+
+        // The first photo is stored, the second has an unsupported type (only possible
+        // when the form is bypassed): everything is rolled back, files included.
+        try {
+            $this->submitRequest(RequestType::Repair, images: [self::photo(), self::photo('notiz.txt', 'kein Foto')]);
+            self::fail('Expected the submission to fail.');
+        } catch (\InvalidArgumentException) {
+        }
+
+        self::assertSame(0, self::fetchInt($this->entityManager->getConnection(), 'SELECT COUNT(*) FROM service_request'));
+        self::assertSame(0, self::fetchInt($this->entityManager->getConnection(), 'SELECT COUNT(*) FROM request_image'));
+        self::assertSame([], self::uploadedFiles());
+    }
+
+    /**
+     * @param list<UploadedFile> $images
+     */
+    private function submitRequest(RequestType $type, ContactSource $source = ContactSource::Web, array $images = []): ServiceRequest
     {
         $contactForm = new ContactForm();
         $contactForm->setFirstName('Erika');
@@ -162,7 +185,7 @@ final class ServiceWorkflowTest extends KernelTestCase
         $request->setDevice('Kaffeevollautomat');
         $request->setDescription('Mahlwerk blockiert.');
 
-        $this->workflow->submitRequest($request, $source, '203.0.113.7');
+        $this->workflow->submitRequest($request, $source, '203.0.113.7', $images);
 
         return $request;
     }

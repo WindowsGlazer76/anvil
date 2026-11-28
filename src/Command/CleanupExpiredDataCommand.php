@@ -43,6 +43,8 @@ final class CleanupExpiredDataCommand extends Command
                   * Unprocessed requests (open, never an order) are deleted after
                     30 days together with their contact form.
                   * Contact forms without a request are deleted after 30 days.
+                  * Photos of deleted requests are deleted with them, photo files
+                    without a database record after one hour.
 
                 Everything else is kept.
                 HELP);
@@ -61,6 +63,8 @@ final class CleanupExpiredDataCommand extends Command
             ['Unprocessed requests deleted (> 30 days)', $report->deletedRequests],
             ['Contact forms without request deleted (> 30 days)', $report->deletedStandaloneContactForms],
             ['IP addresses removed (> 7 days)', $report->anonymizedIpAddresses],
+            ['Photos of deleted requests removed', $report->deletedImages],
+            ['Photo files without a record removed', $report->deletedOrphanedImageFiles],
         ]);
 
         if (!$dryRun) {
@@ -68,6 +72,8 @@ final class CleanupExpiredDataCommand extends Command
                 'deleted_requests' => $report->deletedRequests,
                 'deleted_standalone_contact_forms' => $report->deletedStandaloneContactForms,
                 'anonymized_ip_addresses' => $report->anonymizedIpAddresses,
+                'deleted_images' => $report->deletedImages,
+                'deleted_orphaned_image_files' => $report->deletedOrphanedImageFiles,
             ]);
         }
 

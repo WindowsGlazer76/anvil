@@ -19,6 +19,10 @@ parameters:
     app.company.phone: '+49 000 0000000'
     app.company.email: 'kontakt@example.com'
 
+    # Photos of requests (ADR-018). Private: outside public/, served only to the
+    # admin area. Backed up together with the database (ADR-012).
+    app.upload_dir: '%kernel.project_dir%/var/uploads/requests'
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -34,6 +38,9 @@ services:
     # please note that last definitions always *replace* previous ones
 
 when@test:
+    parameters:
+        app.upload_dir: '%kernel.project_dir%/var/test/uploads'
+
     services:
         # Fake PDF service, see config/packages/http_client.yaml.
         App\Tests\Pdf\FakeGotenberg: ~

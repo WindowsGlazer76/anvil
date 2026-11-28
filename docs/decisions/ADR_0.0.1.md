@@ -160,8 +160,9 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 - `DATABASE_URL` wird wiederverwendet; die Doctrine-Parameter (`serverVersion`, `charset`) schneiden die Skripte ab, weil libpq sie nicht kennt.
 - Die CI prüft alle Skripte in `docker/cron/` mit ShellCheck (ADR-017).
 - Verworfen: eigenes Backup-Image oder ein Symfony-Command. `pg_dump` ist ein einzelner Aufruf, ein Shell-Skript im vorhandenen Cron-Container ist das Einfachste.
+- **Fotos (ADR-018, ergänzt am 2026-11-28):** Jedes Backup besteht aus zwei Dateien mit demselben Zeitstempel: `anvil-<Zeit>.dump` und `anvil-<Zeit>.images.tar` mit dem Foto-Ordner (unkomprimiert, Fotos sind schon komprimiert). Beide werden vor dem Umbenennen geprüft (`tar -tf`) und gemeinsam nach 7 Tagen gelöscht. `restore.sh` stellt die Fotos aus dem Archiv neben dem Dump wieder her: erst in einen Nachbarordner entpacken, dann tauschen, Eigentümer `www-data` (`UPLOAD_OWNER`), damit PHP-FPM sie lesen kann. Im Prüfmodus (`RESTORE_DATABASE_URL`) wird das Archiv nur gelesen. Ältere Backups ohne Archiv lassen die Fotos unverändert. Der Foto-Ordner wird nie vom Backup-Skript angelegt, weil er sonst root gehören würde.
 
-**Noch offen:** Die Ablage außerhalb des Servers (Runbook §4). Lokal liegen die Backups im Projektordner. Für einen echten Server fehlt ein Upload an ein externes Ziel (z. B. S3-kompatibler Speicher), der dort ebenfalls nach 7 Tagen löscht.
+**Noch offen:** Die Ablage außerhalb des Servers (Runbook §4), für Datenbank **und Fotos**. Lokal liegen die Backups im Projektordner. Für einen echten Server fehlt ein Upload an ein externes Ziel (z. B. S3-kompatibler Speicher, etwa IONOS Object Storage), der dort ebenfalls nach 7 Tagen löscht.
 
 ---
 
@@ -262,10 +263,31 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 
 ---
 
+## ADR-018 – Fotos zu Anträgen: Ablage im Dateisystem
+
+**Kontext:** Kunden sollen zu einem Antrag bis zu drei Fotos mitschicken (Changes §8 A). Die Fotos enthalten personenbezogene Daten, müssen gesichert und mit dem Antrag gelöscht werden.
+
+**Entscheidung:**
+- **Ablage:** Dateien im privaten Ordner `var/uploads/requests/` (`app.upload_dir`), außerhalb von `public/`, also nie direkt über NGINX erreichbar. In Tests `var/test/uploads/`. Die Datenbank speichert nur Metadaten in der Tabelle `request_image`: Antrag (FK mit `ON DELETE CASCADE`), Position 1–3, Dateiname (eindeutig), MIME-Typ, Größe, Zeitpunkt. CHECK-Constraints sichern Position, Typ und Größe ab, ein Unique-Index (Antrag, Position) verhindert doppelte Positionen.
+- **Kein Kopieren:** Auftrag und Abschluss erreichen die Fotos über `ServiceOrder → ServiceRequest → images`.
+- **Prüfung im Formular** (`ServiceRequestType`, nicht gemapptes Feld `images`): `Count(max: 3)` und je Datei `Image` (max. 10 MB, MIME-Typ aus dem Dateiinhalt per fileinfo, nur `image/jpeg`, `image/png`, `image/webp`, außerdem muss `getimagesize` ein Bild erkennen). Der Dateiname des Nutzers wird nie verwendet.
+- **Speichern** (`App\Upload\RequestImageStorage`): Der Name folgt Changes §8 A und braucht die Antragsnummer. Deshalb verschiebt `ServiceWorkflow::submitRequest()` die Dateien innerhalb der Transaktion, nachdem die Nummer vergeben ist. Scheitert etwas, rollt die Datenbank zurück und bereits verschobene Dateien werden gelöscht. Dateirechte `0600`.
+- **Unverändert gespeichert** (Wunsch des Betreibers, Changes §8 A): keine Neukodierung, keine Verkleinerung, Metadaten bleiben erhalten. Deshalb kein GD/Imagick im Image.
+- **Auslieferung** nur im Firmenbereich über `GET /admin/fotos/{dateiname}` (`Admin\ImageController`). Die Datei wird über ihren Datensatz gesucht, beliebige Pfade sind damit ausgeschlossen. Header: `Content-Type` aus dem Datensatz, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, `Cache-Control: no-store`.
+- **Grenzen:** PHP `upload_max_filesize=10M`, `post_max_size=32M` (Dockerfile), NGINX `client_max_body_size 32m`.
+- **Löschen** (ADR-015): `DataRetention` liest vor dem Löschen eines Antrags die Dateinamen seiner Fotos und löscht die Dateien nach dem Commit. Zusätzlich entfernt der nächtliche Cleanup Dateien ohne Datensatz, wenn sie älter als eine Stunde sind (Reste nach einem Absturz). Ein Probelauf zählt nur.
+- **Backup** gemeinsam mit der Datenbank (ADR-012).
+- **Rechte im Container:** PHP-FPM schreibt als `www-data`, Cron und Backups laufen als root. Root darf alles lesen; damit der Webserver nach einer Wiederherstellung wieder lesen kann, setzt `restore.sh` den Eigentümer zurück.
+- Verworfen: Fotos als `BYTEA` in PostgreSQL (aufgeblähte Dumps, Speicher bei jeder Abfrage) und direkt ein Objektspeicher (S3) für die Uploads (zusätzliche Abhängigkeit, solange es keinen Server gibt).
+
+**Konsequenzen:** Einfache, schnelle Ablage ohne zusätzliche Dienste. Datenbank und Dateien müssen gemeinsam gesichert und wiederhergestellt werden; das übernehmen `backup.sh` und `restore.sh`. Wird später auf mehrere Server oder einen Objektspeicher umgestellt, ändert sich nur `RequestImageStorage`.
+
+---
+
 ## Offene architektonische Punkte
 
 - **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).
-- **Externe Ablage der Backups (ADR-012):** Backups liegen lokal in `var/backups/`. Für einen echten Server fehlt der Upload an ein Ziel außerhalb des Servers, mit derselben Aufbewahrung von 7 Tagen.
+- **Externe Ablage der Backups (ADR-012, ADR-018):** Backups der Datenbank und der Fotos liegen lokal in `var/backups/`. Für einen echten Server fehlt der Upload an ein Ziel außerhalb des Servers (geplant: gemieteter Cloud-Speicher), mit derselben Aufbewahrung von 7 Tagen.
 - **Benutzer der Cron-Jobs auf einem Linux-Server (ADR-015):** Jobs und PHP-FPM sollten unter demselben Benutzer laufen, damit keine Rechteprobleme in `var/` entstehen.
 - **Pixel-Logo (ADR-014, Changes §16):** geplant, noch nicht umgesetzt.
 
@@ -273,4 +295,4 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 
 **Erledigt am 2026-11-27:** Scheduler und Cleanup-Command (ADR-015), PDF-Erzeugung sowie Inhalt und Layout der PDF-Dokumente (ADR-016, Changes §8).
 
-**Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012), Farbwechsel zum Hauptton `#7334fa` (ADR-014).
+**Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012), Farbwechsel zum Hauptton `#7334fa` (ADR-014), Fotos zu Anträgen (ADR-018).

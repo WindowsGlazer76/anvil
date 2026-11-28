@@ -62,7 +62,7 @@ final class RequestController extends AbstractAdminController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->workflow->submitRequest($serviceRequest, ContactSource::Manual, null);
+                $this->workflow->submitRequest($serviceRequest, ContactSource::Manual, null, ServiceRequestType::images($form));
                 $this->addFlash('success', $this->translator->trans('flash.request_created', ['%number%' => $serviceRequest->getNumber()]));
 
                 return $this->redirectToRoute('admin_request_show', ['number' => $serviceRequest->getNumber()]);

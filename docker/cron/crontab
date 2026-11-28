@@ -10,5 +10,5 @@
 0 2 * * * . /run/anvil-cron.env && cd /var/www/html && php bin/console app:cleanup-expired-data --no-interaction > /proc/1/fd/1 2>&1
 
 # Database backup after the cleanup, so backups never hold data that is already
-# due for deletion. Keeps 7 days (ADR-012, Changes §11).
+# due for deletion. Database and request photos, keeps 7 days (ADR-012, ADR-018, Changes §11).
 30 2 * * * . /run/anvil-cron.env && sh /etc/anvil/backup.sh > /proc/1/fd/1 2>&1

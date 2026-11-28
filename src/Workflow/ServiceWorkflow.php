@@ -6,6 +6,7 @@ namespace App\Workflow;
 
 use App\Entity\ContactForm;
 use App\Entity\OrderCompletion;
+use App\Entity\RequestImage;
 use App\Entity\ServiceOrder;
 use App\Entity\ServiceRequest;
 use App\Enum\CompletionStatus;
@@ -16,9 +17,11 @@ use App\Form\Data\OrderCompletionData;
 use App\Form\Data\OrderCreationData;
 use App\Legal\TermsCatalog;
 use App\Numbering\NumberGenerator;
+use App\Upload\RequestImageStorage;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * All state changes of requests, orders and completions (Changes §8, §9).
@@ -38,24 +41,56 @@ final class ServiceWorkflow
         private readonly NumberGenerator $numberGenerator,
         private readonly TermsCatalog $termsCatalog,
         private readonly ClockInterface $clock,
+        private readonly RequestImageStorage $imageStorage,
     ) {
     }
 
     /**
-     * Flow A: request plus embedded contact form, stored together (status OPEN).
+     * Flow A: request plus embedded contact form, stored together (status OPEN),
+     * with up to three photos (Changes §8 A).
+     *
+     * @param list<UploadedFile> $images already validated by the form
      */
-    public function submitRequest(ServiceRequest $request, ContactSource $source, ?string $ipAddress): void
+    public function submitRequest(ServiceRequest $request, ContactSource $source, ?string $ipAddress, array $images = []): void
     {
-        $this->transactional(function () use ($request, $source, $ipAddress): void {
-            $now = $this->now();
-            $contactForm = $request->getContactForm();
+        if (\count($images) > RequestImageStorage::MAX_IMAGES) {
+            throw new \InvalidArgumentException(\sprintf('At most %d images per request.', RequestImageStorage::MAX_IMAGES));
+        }
 
-            $contactForm->register($this->numberGenerator->next(self::CONTACT_FORM_PREFIX, $now), $source, $ipAddress, $now);
-            $request->register($this->numberGenerator->next($request->getType()->requestPrefix(), $now), $now);
+        // Files are moved inside the transaction, because their names need the request
+        // number. If anything fails, the database rolls back and the files are removed,
+        // so neither side is left with half a request.
+        $storedFiles = [];
 
-            $this->entityManager->persist($contactForm);
-            $this->entityManager->persist($request);
-        });
+        try {
+            $this->transactional(function () use ($request, $source, $ipAddress, $images, &$storedFiles): void {
+                $now = $this->now();
+                $contactForm = $request->getContactForm();
+
+                $contactForm->register($this->numberGenerator->next(self::CONTACT_FORM_PREFIX, $now), $source, $ipAddress, $now);
+                $request->register($this->numberGenerator->next($request->getType()->requestPrefix(), $now), $now);
+
+                $this->entityManager->persist($contactForm);
+                $this->entityManager->persist($request);
+
+                foreach ($images as $index => $file) {
+                    $position = $index + 1;
+                    $filename = $this->imageStorage->filenameFor($request->getNumber(), $now, $position, (string) $file->getMimeType());
+                    $stored = $this->imageStorage->store($file, $filename);
+                    $storedFiles[] = $filename;
+
+                    $image = new RequestImage($request, $position, $filename, $stored['mimeType'], $stored['size'], $now);
+                    $request->addImage($image);
+                    $this->entityManager->persist($image);
+                }
+            });
+        } catch (\Throwable $exception) {
+            foreach ($storedFiles as $filename) {
+                $this->imageStorage->delete($filename);
+            }
+
+            throw $exception;
+        }
     }
 
     /**

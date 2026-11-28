@@ -61,7 +61,7 @@ final class FixController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->workflow->submitRequest($serviceRequest, ContactSource::Web, $request->getClientIp());
+                $this->workflow->submitRequest($serviceRequest, ContactSource::Web, $request->getClientIp(), ServiceRequestType::images($form));
             } catch (NumberRangeExhaustedException) {
                 $form->addError(new FormError($this->translator->trans('form.number_range_exhausted')));
 

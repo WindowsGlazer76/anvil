@@ -69,6 +69,14 @@ Alle Preise sind in **EUR**. Keine Währungsspalte; `estimated_price` ist `NUMER
 
 **A) Antrag (Kunde).** Antragsteil plus eingebettetes Kontaktformular. Nach Validierung werden Kontaktformular (mit `source = WEB` und IP) und Antrag (`OPEN`) in einer Transaktion angelegt, danach Weiterleitung auf eine Bestätigungsseite mit den Nummern.
 
+**Fotos zum Antrag (festgelegt am 2026-11-28).** Mit dem Antrag lassen sich Fotos vom Gerät oder vom Fehler mitschicken:
+- **Optional**, höchstens **3 Fotos** je Antrag, je höchstens **10 MB**, nur **JPEG, PNG oder WebP**. Ob es wirklich ein Foto ist, prüft die Anwendung am Inhalt der Datei, nicht am Namen.
+- Die Fotos werden **unverändert** gespeichert, also auch mit Metadaten wie dem Aufnahmeort. Das Formular weist darauf hin; die Datenschutzerklärung muss es nennen.
+- **Dateiname:** `<Antragsnummer>_<JJJJ.MM.TT-hh.mm.ss>_<Nr>.<Endung>`, z. B. `AN-R-202611280001_2026.11.28-04.01.53_1.jpg`. Die Zeit ist der Eingang des Antrags in deutscher Ortszeit (wie in Abschnitt 7). Abweichungen vom ursprünglich gewünschten Format `[Antragsnummer]_JJJJ.MM.DD-hh:mm:ss`: Punkte statt Doppelpunkten, weil Windows keine Doppelpunkte in Dateinamen erlaubt, und eine laufende Nummer 1–3, weil alle Fotos eines Antrags denselben Zeitstempel haben.
+- **Verknüpfung:** Die Fotos gehören zum Antrag. Auftrag und Auftragsabschluss erreichen sie über ihren Antrag; nichts wird kopiert. Die Detailseiten von Antrag und Auftrag zeigen sie.
+- **Sichtbar** nur im Firmenbereich. Der Kunde sieht seine Fotos nach dem Absenden nicht mehr, und sie stehen nicht in den PDFs.
+- Manuell angelegte Anträge (+ Button) können ebenfalls Fotos haben.
+
 **B) Auftrag erstellen (Firma).** Auf einem offenen Antrag: Gerät und Beschreibung werden nur angezeigt; eingegeben werden voraussichtlicher Preis (EUR) sowie Sendungs- und Rechnungsnummer des Einsendelabels. Beim Bestätigen entsteht der Auftrag (mit der aktuellen AGB-Version), der Antrag wird `CONVERTED`, und das Auftrags-PDF wird heruntergeladen.
 
 **C) Auftragsabschluss (Firma).** Eingabe des **Endpreises (EUR, Pflicht)** sowie von Sendungs- und Rechnungsnummer des Rücksendelabels. Der Auftrag wird `COMPLETED`, ein Auftragsabschluss entsteht, das Abschluss-PDF wird heruntergeladen. Der Endpreis ist der tatsächlich berechnete Betrag; er steht neben dem voraussichtlichen Preis des Auftrags. Der Auftragsabschluss bleibt trotzdem keine Rechnung (siehe Abschnitt 7).
@@ -108,11 +116,12 @@ Ein täglicher Command (`app:cleanup-expired-data`) setzt die Fristen ab `create
 | IP-Adresse | nach 7 Tagen auf NULL gesetzt |
 | Unbearbeitete Anträge (Status OPEN, nie ein Auftrag dazu) | nach 30 Tagen samt Kontaktformular gelöscht |
 | Eigenständige Kontaktformulare (ohne Antrag) | nach 30 Tagen gelöscht |
+| Fotos eines Antrags | werden mit dem Antrag gelöscht, bleiben sonst so lange wie der Antrag |
 | Alles andere | bleibt erhalten |
 
 „Unbearbeitet" heißt: Status OPEN und nie ein Auftrag angelegt. Ein Antrag mit (auch storniertem) Auftrag sowie ein stornierter Antrag gelten als bearbeitet und bleiben. Hinweis: „Alles andere bleibt erhalten" ist eine bewusste Entscheidung; im echten Betrieb sind gesetzliche Aufbewahrungsfristen und anschließende Löschung/Anonymisierung rechtlich zu prüfen. Die Datenschutzerklärung muss die Fristen nennen.
 
-**Backups:** Die Datenbank wird jede Nacht gesichert, 30 Minuten nach dem Cleanup. So enthält ein neues Backup nie Daten, deren Frist schon abgelaufen ist. Backups werden **7 Tage** aufbewahrt und danach gelöscht. Gelöschte Daten sind damit spätestens 7 Tage nach ihrer Löschung auch aus allen Backups verschwunden; eine IP-Adresse existiert also höchstens rund 14 Tage. Eine Wiederherstellung kann bereits gelöschte Daten aus den letzten 7 Tagen zurückbringen; der nächste nächtliche Cleanup entfernt sie wieder. Technisch siehe `ADR_0.0.1.md`, ADR-012.
+**Backups:** Die Datenbank und die Fotos der Anträge werden jede Nacht gesichert, 30 Minuten nach dem Cleanup. So enthält ein neues Backup nie Daten, deren Frist schon abgelaufen ist. Backups werden **7 Tage** aufbewahrt und danach gelöscht. Gelöschte Daten sind damit spätestens 7 Tage nach ihrer Löschung auch aus allen Backups verschwunden; eine IP-Adresse existiert also höchstens rund 14 Tage. Eine Wiederherstellung kann bereits gelöschte Daten aus den letzten 7 Tagen zurückbringen; der nächste nächtliche Cleanup entfernt sie wieder. Technisch siehe `ADR_0.0.1.md`, ADR-012.
 
 ## 12. Rechtstexte (Platzhalter)
 
@@ -161,7 +170,7 @@ Beide Dokumente sind A4 im Stil eines Geschäftsbriefs: Briefkopf mit Anvil-Logo
 - Ausdrücklicher Hinweis „Dieses Dokument ist keine Rechnung.“ (Abschnitt 7).
 - Gerät, Beschreibung und Auftragsdatum, voraussichtlicher Preis und Endpreis nebeneinander, Sendungsnummer des Rücksendelabels, Dankeszeile.
 
-**Nicht im PDF** (nur intern relevant): Rechnungsnummern der Label-Käufe, IP-Adresse, Quelle (Web/manuell).
+**Nicht im PDF** (nur intern relevant): Rechnungsnummern der Label-Käufe, IP-Adresse, Quelle (Web/manuell), Fotos des Antrags.
 
 **Stornierte Vorgänge:** Das PDF bleibt abrufbar, trägt aber quer über der Seite den Stempel „STORNIERT“.
 
@@ -201,4 +210,4 @@ Technische Umsetzung siehe `ADR_0.0.1.md`, ADR-014.
 
 **Entschieden am 2026-11-26:** Datum in den Nummern (Abschnitt 7: deutsche Ortszeit), mehr als 9999 Vorgänge pro Tag (Abschnitt 7: Fehlermeldung), Endpreis (Abschnitt 8 C: Pflichtfeld beim Abschluss), Demo-Zugang (Abschnitt 13: kein öffentlicher Demo-Login).
 
-**Entschieden am 2026-11-28:** Aufbewahrung der Backups (Abschnitt 11: 7 Tage), Hauptton `#7334fa` und hellgrüne Buttons (Abschnitt 16).
+**Entschieden am 2026-11-28:** Aufbewahrung der Backups (Abschnitt 11: 7 Tage), Hauptton `#7334fa` und hellgrüne Buttons (Abschnitt 16), Fotos zum Antrag mit Dateinamen-Format (Abschnitt 8 A).

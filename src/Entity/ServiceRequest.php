@@ -59,12 +59,18 @@ class ServiceRequest
     #[ORM\OrderBy(['createdAt' => 'DESC'])]
     private Collection $orders;
 
+    /** @var Collection<int, RequestImage> */
+    #[ORM\OneToMany(targetEntity: RequestImage::class, mappedBy: 'serviceRequest')]
+    #[ORM\OrderBy(['position' => 'ASC'])]
+    private Collection $images;
+
     public function __construct(RequestType $type, ContactForm $contactForm)
     {
         $this->type = $type;
         $this->contactForm = $contactForm;
         $contactForm->setServiceRequest($this);
         $this->orders = new ArrayCollection();
+        $this->images = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -145,6 +151,21 @@ class ServiceRequest
     {
         if (!$this->orders->contains($order)) {
             $this->orders->add($order);
+        }
+    }
+
+    /**
+     * @return Collection<int, RequestImage>
+     */
+    public function getImages(): Collection
+    {
+        return $this->images;
+    }
+
+    public function addImage(RequestImage $image): void
+    {
+        if (!$this->images->contains($image)) {
+            $this->images->add($image);
         }
     }
 }

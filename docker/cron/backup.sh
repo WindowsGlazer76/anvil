@@ -1,13 +1,18 @@
 #!/bin/sh
-# Daily database backup (ADR-012, Changes §11). Run by crond, or by hand:
+# Daily backup of the database and the request photos (ADR-012, ADR-018, Changes §11).
+# Run by crond, or by hand:
 #   docker compose exec cron sh /etc/anvil/backup.sh
 #
-# Writes a compressed pg_dump (custom format, restore with restore.sh), checks that
-# it can be read, then deletes backups older than the retention period.
+# Writes two files with the same time stamp:
+#   anvil-<time>.dump         compressed pg_dump (custom format)
+#   anvil-<time>.images.tar   the photo directory (photos are already compressed)
+# Both are checked before they get their final name. Restore with restore.sh.
+# Afterwards backups older than the retention period are deleted.
 set -eu
 
 BACKUP_DIR="${BACKUP_DIR:-/var/www/html/var/backups}"
 BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
+UPLOAD_DIR="${UPLOAD_DIR:-/var/www/html/var/uploads/requests}"
 
 if [ -z "${DATABASE_URL:-}" ]; then
     echo "anvil-backup: DATABASE_URL is not set" >&2
@@ -27,23 +32,34 @@ db_url="${DATABASE_URL%%\?*}"
 # Backups contain personal data: only the owner may read them.
 umask 077
 mkdir -p "$BACKUP_DIR"
+# The photo directory is created by PHP-FPM (www-data) on the first upload. Creating it
+# here as root would lock the web server out, so an empty archive is written instead.
+if [ ! -d "$UPLOAD_DIR" ]; then
+    UPLOAD_DIR="$(mktemp -d)"
+fi
 
-name="anvil-$(date -u +%Y%m%dT%H%M%SZ).dump"
-target="$BACKUP_DIR/$name"
-partial="$target.partial"
-trap 'rm -f "$partial"' EXIT
+stamp="anvil-$(date -u +%Y%m%dT%H%M%SZ)"
+dump="$BACKUP_DIR/$stamp.dump"
+images="$BACKUP_DIR/$stamp.images.tar"
+trap 'rm -f "$dump.partial" "$images.partial"' EXIT
 
-pg_dump --dbname="$db_url" --format=custom --compress=9 --no-owner --no-privileges --file="$partial"
+# Database first, then the photos: a photo saved in between has no record in the
+# dump yet and is simply one file too many after a restore (the nightly cleanup
+# removes such files).
+pg_dump --dbname="$db_url" --format=custom --compress=9 --no-owner --no-privileges --file="$dump.partial"
+tar -cf "$images.partial" -C "$UPLOAD_DIR" .
 
-# A dump that pg_restore cannot list is useless; fail loudly instead of keeping it.
-pg_restore --list "$partial" > /dev/null
+# An unreadable backup is useless; fail loudly instead of keeping it.
+pg_restore --list "$dump.partial" > /dev/null
+tar -tf "$images.partial" > /dev/null
 
-# Only complete, readable dumps get the final name.
-mv "$partial" "$target"
-echo "anvil-backup: wrote $name ($(wc -c < "$target") bytes)"
+# Only complete, readable backups get their final names.
+mv "$dump.partial" "$dump"
+mv "$images.partial" "$images"
+echo "anvil-backup: wrote $stamp.dump ($(wc -c < "$dump") bytes) and $stamp.images.tar ($(wc -c < "$images") bytes)"
 
 # Deleted data must not live on in old backups for longer than the retention period.
 # -mtime +N matches files at least N+1 full days old, so N = days - 1 keeps
 # exactly one backup per day for the retention period.
-find "$BACKUP_DIR" -maxdepth 1 -type f -name 'anvil-*.dump' -mtime +"$((BACKUP_RETENTION_DAYS - 1))" \
-    -print -exec rm -f {} + | sed 's/^/anvil-backup: deleted /'
+find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'anvil-*.dump' -o -name 'anvil-*.images.tar' \) \
+    -mtime +"$((BACKUP_RETENTION_DAYS - 1))" -print -exec rm -f {} + | sed 's/^/anvil-backup: deleted /'

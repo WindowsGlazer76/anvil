@@ -88,6 +88,10 @@ request:
     description_repair: Defektbeschreibung
     description_maintenance: Wartungsbeschreibung
     submit: Antrag absenden
+    images: Fotos
+    images_legend: Fotos (optional)
+    images_help: 'Bis zu 3 Fotos vom Gerät oder vom Fehler, je höchstens 10 MB (JPEG, PNG oder WebP). Die Fotos werden unverändert gespeichert. Falls Ihre Kamera den Aufnahmeort speichert, entfernen Sie ihn bitte vorher.'
+    no_images: Keine Fotos angehängt.
 
 order:
     estimated_price: Voraussichtlicher Preis

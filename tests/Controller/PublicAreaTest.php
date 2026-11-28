@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Tests\ResetsDatabase;
+use App\Tests\UsesPhotos;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class PublicAreaTest extends WebTestCase
 {
     use ResetsDatabase;
+    use UsesPhotos;
 
     private KernelBrowser $client;
     private Connection $connection;
@@ -22,6 +25,7 @@ final class PublicAreaTest extends WebTestCase
         $this->client = self::createClient();
         $this->connection = self::getContainer()->get(Connection::class);
         self::resetDatabase($this->connection);
+        self::resetUploads();
     }
 
     public function testRootRedirectsToFix(): void
@@ -78,6 +82,55 @@ final class PublicAreaTest extends WebTestCase
         self::assertResponseRedirects('/fix');
     }
 
+    public function testPhotosAreStoredUnderTheRequestNumberAndTime(): void
+    {
+        $this->submitRequestWithPhotos([self::photo('IMG_0001.png'), self::photo('defekt.PNG')]);
+
+        self::assertResponseRedirects('/bestaetigung');
+
+        $number = self::fetchString($this->connection, 'SELECT number FROM service_request');
+        $createdAt = new \DateTimeImmutable(self::fetchString($this->connection, 'SELECT created_at FROM service_request'));
+        $stamp = $createdAt->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('Y.m.d-H.i.s');
+
+        // Changes §8 A: <request number>_<YYYY.MM.DD-hh.mm.ss>_<position>.<extension>
+        $expected = [$number.'_'.$stamp.'_1.png', $number.'_'.$stamp.'_2.png'];
+        self::assertSame($expected, $this->connection->fetchFirstColumn('SELECT filename FROM request_image ORDER BY position'));
+        self::assertSame($expected, self::uploadedFiles());
+        self::assertSame(['image/png'], $this->connection->fetchFirstColumn('SELECT DISTINCT mime_type FROM request_image'));
+        self::assertSame(0o600, fileperms(self::uploadDir().'/'.$expected[0]) & 0o777);
+        // Stored unchanged (Changes §8 A).
+        self::assertSame(base64_decode(self::PNG_PIXEL, true), file_get_contents(self::uploadDir().'/'.$expected[0]));
+    }
+
+    public function testRequestWithoutPhotosIsStillAccepted(): void
+    {
+        $this->submitRequestWithPhotos([]);
+
+        self::assertResponseRedirects('/bestaetigung');
+        self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM request_image'));
+    }
+
+    public function testMoreThanThreePhotosAreRejected(): void
+    {
+        $this->submitRequestWithPhotos([self::photo(), self::photo(), self::photo(), self::photo()]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.field--invalid', 'höchstens 3 Fotos');
+        self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM service_request'));
+        self::assertSame([], self::uploadedFiles());
+    }
+
+    public function testFilesThatAreNotPhotosAreRejected(): void
+    {
+        // The name says JPEG, the content does not: the type comes from the content.
+        $this->submitRequestWithPhotos([self::photo('urlaub.jpg', "<?php echo 'not a photo';")]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('.field--invalid', 'JPEG, PNG oder WebP');
+        self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM service_request'));
+        self::assertSame([], self::uploadedFiles());
+    }
+
     public function testInvalidRequestShowsErrorsAndStoresNothing(): void
     {
         $this->client->request('GET', '/fix/wartung');
@@ -120,6 +173,20 @@ final class PublicAreaTest extends WebTestCase
 
         self::assertSame(1, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM contact_form'));
         self::assertSame(0, self::fetchInt($this->connection, 'SELECT COUNT(*) FROM service_request'));
+    }
+
+    /**
+     * Submits the repair form with the given photos. BrowserKit cannot fill a
+     * multiple file field, so the files are sent next to the form values.
+     *
+     * @param list<UploadedFile> $photos
+     */
+    private function submitRequestWithPhotos(array $photos): void
+    {
+        $crawler = $this->client->request('GET', '/fix/reparatur');
+        $form = $crawler->selectButton('Antrag absenden')->form($this->requestFields());
+
+        $this->client->request('POST', '/fix/reparatur', $form->getPhpValues(), ['service_request' => ['images' => $photos]]);
     }
 
     /**

@@ -49,7 +49,7 @@ Für jeden Release werden zwei Dokumentationsdateien geführt:
   - Grundlage ist die 3-2-1-Regel: drei Kopien der Daten, auf zwei verschiedenen Medien, eine davon an einem anderen Ort.
   - Lokal in der Entwicklung reicht `var/backups/` zum Üben und Testen. Im echten Betrieb gilt ein Backup erst als vorhanden, wenn es außerhalb des Servers liegt.
 - Die Aufbewahrungsdauer der Backups muss zu den Löschfristen aus den Datenschutzregeln passen (siehe `Changes_<version>.md`).
-- Umsetzung: nächtliches `pg_dump` im Cron-Container nach `var/backups/`, 7 Tage Aufbewahrung (ADR-012, Changes §11). Wiederhergestellt wird nur mit `docker/cron/restore.sh`; vorher ein Backup zur Probe in eine eigene Datenbank einspielen (`RESTORE_DATABASE_URL`).
+- Umsetzung: nächtliches `pg_dump` plus Archiv der Antragsfotos im Cron-Container nach `var/backups/`, 7 Tage Aufbewahrung (ADR-012, ADR-018, Changes §11). Datenbank und Fotos gehören zusammen: immer beide sichern und beide wiederherstellen. Wiederhergestellt wird nur mit `docker/cron/restore.sh`; vorher ein Backup zur Probe in eine eigene Datenbank einspielen (`RESTORE_DATABASE_URL`).
 - Backups enthalten personenbezogene Daten: nie ins Repository, nie in Tickets oder Chats, nicht unverschlüsselt weitergeben.
 
 ---

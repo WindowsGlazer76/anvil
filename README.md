@@ -54,7 +54,7 @@ docker compose exec php bin/console app:cleanup-expired-data
 
 ### Backups
 
-Der Dienst `cron` sichert die Datenbank jede Nacht um 02:30 UTC, eine halbe Stunde nach dem Cleanup, mit `pg_dump` nach `var/backups/` (nicht im Git). Backups älter als 7 Tage löscht er dabei. Von Hand:
+Der Dienst `cron` sichert die Datenbank und die Fotos der Anträge jede Nacht um 02:30 UTC, eine halbe Stunde nach dem Cleanup, nach `var/backups/` (nicht im Git). Backups älter als 7 Tage löscht er dabei. Von Hand:
 
 ```bash
 docker compose exec cron sh /etc/anvil/backup.sh
@@ -92,7 +92,8 @@ Einzeln: `composer cs` (PHP-CS-Fixer), `composer stan` (PHPStan, Stufe max), `co
 - PDF-Dokumente für Auftrag (mit Unterschriftsfeld) und Auftragsabschluss, gerendert mit Gotenberg (Chromium) im eigenen Container.
 - Fortlaufende, tagesbezogene Nummern wie `AN-R-202611260001`, atomar vergeben.
 - Statusübergänge mit Zeilensperren und partiellen Unique-Indizes abgesichert.
-- Nächtliche Datenbank-Backups mit 7 Tagen Aufbewahrung, abgestimmt auf die Löschfristen.
+- Bis zu 3 Fotos pro Antrag, privat abgelegt und nur im Firmenbereich sichtbar, benannt nach Antragsnummer und Eingangszeit.
+- Nächtliche Backups von Datenbank und Fotos mit 7 Tagen Aufbewahrung, abgestimmt auf die Löschfristen.
 
 ## Dokumentation
 

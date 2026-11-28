@@ -242,6 +242,7 @@ fieldset.card > legend + * { clear: both; }
 .field { margin-bottom: 1rem; min-width: 0; }
 .field__label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.3rem; }
 .field__required { color: var(--c-danger); margin-left: 0.15rem; }
+.help-text { margin: 0.35rem 0 0; color: var(--c-muted); font-size: 0.85rem; }
 
 .input {
     display: block;
@@ -257,6 +258,8 @@ fieldset.card > legend + * { clear: both; }
 .input:hover { border-color: #aab3bf; }
 .input:focus { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 3px rgb(115 52 250 / 20%); }
 textarea.input { resize: vertical; min-height: 7rem; }
+input[type="file"].input { padding: 0.5rem; background: var(--c-bg); cursor: pointer; }
+input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding: 0.4rem 0.8rem; font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--c-accent-ink); background: var(--c-accent-soft); border: 1px solid var(--c-accent-border); border-radius: var(--radius-sm); cursor: pointer; }
 
 .field--invalid .input { border-color: var(--c-danger); background: #fffafa; }
 .field__errors, .form-errors { list-style: none; margin: 0.3rem 0 0; padding: 0; color: var(--c-danger); font-size: 0.88rem; }
@@ -429,3 +432,12 @@ textarea.input { resize: vertical; min-height: 7rem; }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+/* ---------- Admin: photos of a request (ADR-018) ---------- */
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.gallery__item { margin: 0; }
+.gallery__link { display: block; border: 1px solid var(--c-border); border-radius: var(--radius-sm); overflow: hidden; background: var(--c-bg); }
+.gallery__link:hover, .gallery__link:focus-visible { border-color: var(--c-accent); }
+.gallery__image { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery__caption { margin-top: 0.3rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--c-muted); overflow-wrap: anywhere; }

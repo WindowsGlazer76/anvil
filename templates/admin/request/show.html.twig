@@ -38,6 +38,8 @@
         {% include 'components/_contact_details.html.twig' with {contactForm: request.contactForm, show_link: true} %}
     </div>
 
+    {% include 'admin/_images.html.twig' with {request: request} %}
+
     <section class="card">
         <h2 class="card__title">{{ 'admin.requests.orders'|trans }}</h2>
         {% if request.orders is empty %}

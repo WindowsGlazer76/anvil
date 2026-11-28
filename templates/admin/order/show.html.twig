@@ -46,6 +46,9 @@
         {% include 'components/_contact_details.html.twig' with {contactForm: request.contactForm, show_link: true} %}
     </div>
 
+    {# Photos come from the request, linked through order → request (Changes §8 A). #}
+    {% include 'admin/_images.html.twig' with {request: request} %}
+
     <section class="card">
         <h2 class="card__title">{{ 'admin.orders.completions'|trans }}</h2>
         {% if order.completions is empty %}
