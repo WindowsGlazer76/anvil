@@ -45,6 +45,9 @@ Für jeden Release werden zwei Dokumentationsdateien geführt:
 
 - GitHub sichert nur den Code, nicht die Daten.
 - Die Datenbank wird separat gesichert (`pg_dump`), die Ablage liegt außerhalb des Servers.
+  - **Warum:** Ein Backup soll genau die Fälle abdecken, in denen der Server selbst verloren geht. Liegt es auf demselben Server, ist es dann ebenfalls weg: bei einem Hardware-Ausfall, wenn der Server beim Hoster gelöscht oder gekündigt wird, bei einem Angriff (wer den Server übernimmt, kann auch die Backups löschen oder verschlüsseln) und bei eigenen Fehlern wie `docker compose down -v`.
+  - Grundlage ist die 3-2-1-Regel: drei Kopien der Daten, auf zwei verschiedenen Medien, eine davon an einem anderen Ort.
+  - Lokal in der Entwicklung reicht `var/backups/` zum Üben und Testen. Im echten Betrieb gilt ein Backup erst als vorhanden, wenn es außerhalb des Servers liegt.
 - Die Aufbewahrungsdauer der Backups muss zu den Löschfristen aus den Datenschutzregeln passen (siehe `Changes_<version>.md`).
 - Umsetzung: nächtliches `pg_dump` im Cron-Container nach `var/backups/`, 7 Tage Aufbewahrung (ADR-012, Changes §11). Wiederhergestellt wird nur mit `docker/cron/restore.sh`; vorher ein Backup zur Probe in eine eigene Datenbank einspielen (`RESTORE_DATABASE_URL`).
 - Backups enthalten personenbezogene Daten: nie ins Repository, nie in Tickets oder Chats, nicht unverschlüsselt weitergeben.

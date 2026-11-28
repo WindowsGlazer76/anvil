@@ -146,6 +146,8 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 
 **Entscheidung:** Schema-Änderungen ausschließlich über Doctrine Migrations (mit `down()`). Datenbank-Backups über `pg_dump`, Ablage außerhalb des Servers.
 
+**Begründung der externen Ablage:** Ein Backup auf demselben Server schützt nicht vor den Fällen, für die es gedacht ist. Bei einem Hardware-Ausfall, wenn der Hoster den Server löscht, bei einem Angriff oder nach einem eigenen Fehler (z. B. `docker compose down -v`) wären Datenbank und Backup gleichzeitig verloren. Ein Angreifer mit Zugriff auf den Server könnte die Backups zudem löschen oder verschlüsseln. Die Ablage folgt deshalb der 3-2-1-Regel: drei Kopien, zwei verschiedene Medien, eine davon an einem anderen Ort (Runbook §4).
+
 **Konsequenzen:** GitHub sichert nur den Code. Die Aufbewahrungsdauer der Backups muss zu den Löschfristen (`Changes_0.0.1.md`) passen.
 
 **Umsetzung (2026-11-28):**
