@@ -22,18 +22,21 @@
     --c-primary: var(--c-accent-strong);
     --c-primary-hover: var(--c-accent-ink);
     /* Mint green for every button and input field, always with dark text. */
-    --c-mint: #3eb489;
-    --c-mint-hover: #5cc9a0;     /* lighter on hover, keeps the dark text readable */
+    --c-mint: #4cc095;
+    --c-mint-hover: #74d4ae;     /* buttons get lighter on hover */
     --c-mint-border: #2f9e76;    /* at least 3:1 against white */
-    --c-mint-soft: #dcf4e9;      /* secondary buttons */
+    --c-mint-soft: #dcf4e9;      /* secondary buttons and filters */
+    --c-mint-soft-hover: #eefaf5;
     --c-mint-field: #f2fbf7;     /* input fields */
     --c-mint-text: #05301f;
     --c-success: #15803d;
     --c-success-soft: #e7f6ec;
     --c-danger: #b42318;
     --c-danger-soft: #fdecea;
-    --c-info: #1d4ed8;
-    --c-info-soft: #e8efff;
+    --c-danger-hover: #c62f22;   /* cancel buttons: lighter on hover, white text stays readable */
+    /* Status "open": a lighter variant of the logo color (Changes §16). */
+    --c-info: #4a3fd6;
+    --c-info-soft: #e9e7ff;
 
     --radius: 10px;
     --radius-sm: 6px;
@@ -319,13 +322,15 @@ input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding:
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.button:hover { background: #c3ecda; color: var(--c-mint-text); }
+.button:hover { background: var(--c-mint-soft-hover); color: var(--c-mint-text); }
 .button--primary { background: var(--c-mint); }
 .button--primary:hover { background: var(--c-mint-hover); }
-.button--danger { color: var(--c-danger); }
-.button--danger:hover { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
+.button--danger { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
+.button--danger:hover { background: var(--c-danger-hover); border-color: var(--c-danger-hover); color: #fff; }
 .button--large { padding: 0.8rem 1.4rem; font-size: 1rem; }
 .button--block { width: 100%; }
+/* Same height as the filter pills, for buttons in the toolbar of a list. */
+.button--compact { padding: 0.42rem 0.95rem; font-size: 0.9rem; line-height: 1.55; }
 
 .inline-form { display: inline; margin: 0; }
 
@@ -346,6 +351,10 @@ input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding:
 /* ---------- Admin: filter bar, lists, statistics ---------- */
 
 .filterbar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+/* Filters on the left, actions on the right, in one row. */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1.25rem; }
+.toolbar .filterbar { margin-bottom: 0; }
+.toolbar__actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .filterbar__item {
     padding: 0.42rem 0.95rem;
     border-radius: 999px;
@@ -356,8 +365,9 @@ input[type="file"].input::file-selector-button { margin-right: 0.75rem; padding:
     font-weight: 600;
     font-size: 0.9rem;
 }
-.filterbar__item:hover { background: #c3ecda; color: var(--c-mint-text); }
+.filterbar__item:hover { background: var(--c-mint-soft-hover); color: var(--c-mint-text); }
 .filterbar__item.is-active { background: var(--c-mint); color: var(--c-mint-text); }
+.filterbar__item.is-active:hover { background: var(--c-mint-hover); }
 
 .list {
     width: 100%;

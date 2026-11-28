@@ -2,20 +2,19 @@
 
 {% block headline %}{{ 'admin.requests.headline'|trans }}{% endblock %}
 
-{% block header_actions %}
-    {# "+" button for requests that come in through other channels (briefing "Anträge"). #}
-    <div class="header-actions">
-        <a class="button button--primary" href="{{ path('admin_request_new', {type: 'reparatur'}) }}">+ {{ 'request_type.repair'|trans }}</a>
-        <a class="button button--primary" href="{{ path('admin_request_new', {type: 'wartung'}) }}">+ {{ 'request_type.maintenance'|trans }}</a>
-    </div>
-{% endblock %}
-
 {% block body %}
-    {% include 'components/_status_filter.html.twig' with {
-        route: 'admin_requests',
-        filter: filter,
-        filters: filters,
-    } %}
+    {# Filters and the "+" buttons (requests from other channels) in one row, same height. #}
+    <div class="toolbar">
+        {% include 'components/_status_filter.html.twig' with {
+            route: 'admin_requests',
+            filter: filter,
+            filters: filters,
+        } %}
+        <div class="toolbar__actions">
+            <a class="button button--primary button--compact" href="{{ path('admin_request_new', {type: 'reparatur'}) }}">+ {{ 'request_type.repair'|trans }}</a>
+            <a class="button button--primary button--compact" href="{{ path('admin_request_new', {type: 'wartung'}) }}">+ {{ 'request_type.maintenance'|trans }}</a>
+        </div>
+    </div>
 
     {% if requests is empty %}
         <p class="empty">{{ 'list.empty'|trans }}</p>
