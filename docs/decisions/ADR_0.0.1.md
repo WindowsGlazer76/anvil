@@ -2,7 +2,7 @@
 
 Architecture Decision Record für den Release **Anvil 0.0.1**. Hält fest, *wie* das System gebaut ist. Fachliche Entscheidungen stehen in `Changes_0.0.1.md`. Diese Datei wird während der Entwicklung von 0.0.1 fortlaufend aktualisiert und zum Release eingefroren.
 
-Status aller Einträge: **Angenommen** · Stand: 2026-11-27
+Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 
 ---
 
@@ -148,6 +148,19 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-27
 
 **Konsequenzen:** GitHub sichert nur den Code. Die Aufbewahrungsdauer der Backups muss zu den Löschfristen (`Changes_0.0.1.md`) passen.
 
+**Umsetzung (2026-11-28):**
+- Der Cron-Container (ADR-015) führt jede Nacht um 02:30 UTC `docker/cron/backup.sh` aus, eine halbe Stunde nach dem Cleanup. Das Image enthält dafür `postgresql17-client`, also `pg_dump` und `pg_restore` in derselben Hauptversion wie der Server.
+- Format: `pg_dump --format=custom` (komprimiert, Tabellen einzeln wiederherstellbar), ohne Eigentümer und Rechte, damit sich das Backup in jede Datenbank einspielen lässt. Dateiname `anvil-<UTC-Zeit>.dump`.
+- Das Skript schreibt zuerst in eine `.partial`-Datei, prüft sie mit `pg_restore --list` und benennt sie erst dann um. Ein abgebrochenes oder unlesbares Backup bleibt also nie liegen, und der Job endet mit einem Fehler im Log.
+- Ablage in `var/backups/` (nicht im Git, `/var/` steht in `.gitignore`), Dateirechte nur für den Eigentümer (`umask 077`), weil die Backups personenbezogene Daten enthalten.
+- Aufbewahrung 7 Tage (Changes §11): Nach jedem Backup löscht das Skript Backups, die älter als 7 Tage sind. Einstellbar über `BACKUP_RETENTION_DAYS`, der Ordner über `BACKUP_DIR`.
+- Wiederherstellung mit `docker/cron/restore.sh <Datei> --yes`: `pg_restore --clean --if-exists --single-transaction`, also ganz oder gar nicht. Ohne `--yes` bricht das Skript ab. Mit `RESTORE_DATABASE_URL` lässt sich ein Backup in eine andere Datenbank einspielen und prüfen, ohne die echten Daten anzufassen.
+- `DATABASE_URL` wird wiederverwendet; die Doctrine-Parameter (`serverVersion`, `charset`) schneiden die Skripte ab, weil libpq sie nicht kennt.
+- Die CI prüft alle Skripte in `docker/cron/` mit ShellCheck (ADR-017).
+- Verworfen: eigenes Backup-Image oder ein Symfony-Command. `pg_dump` ist ein einzelner Aufruf, ein Shell-Skript im vorhandenen Cron-Container ist das Einfachste.
+
+**Noch offen:** Die Ablage außerhalb des Servers (Runbook §4). Lokal liegen die Backups im Projektordner. Für einen echten Server fehlt ein Upload an ein externes Ziel (z. B. S3-kompatibler Speicher), der dort ebenfalls nach 7 Tagen löscht.
+
 ---
 
 ## ADR-013 – Statusübergänge in einem Workflow-Service mit Zeilensperren
@@ -202,7 +215,7 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-27
 
 **Umsetzung der Löschfristen:** `App\Retention\DataRetention` setzt die Regeln mit drei SQL-Anweisungen in einer Transaktion um. Unbearbeitete Anträge werden über ihr Kontaktformular gelöscht, der Antrag folgt per `ON DELETE CASCADE` (ADR-004). Der Command `app:cleanup-expired-data` ruft das auf. Mit `--dry-run` führt er dieselben Anweisungen aus und rollt sie zurück, die angezeigten Zahlen sind also exakt.
 
-**Konsequenzen:** Ein Befehl startet alles, Zeitpläne sind versioniert. Weitere Jobs (z. B. Backups) kommen als neue Zeile in die Crontab.
+**Konsequenzen:** Ein Befehl startet alles, Zeitpläne sind versioniert. Weitere Jobs kommen als neue Zeile in die Crontab, so wie das nächtliche Backup (ADR-012).
 
 ---
 
@@ -237,7 +250,7 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-27
 - **Ergebnisse aus der Datenbank** werden nicht ungeprüft umgewandelt, sondern vorher auf ihren Typ geprüft (z. B. `App\Repository\StatusCounts`, Test-Helfer `fetchInt()`/`fetchString()`).
 - **Composer-Skripte** als einzige Quelle der Prüfbefehle: `composer cs`, `cs:fix`, `stan`, `lint`, `test` und `composer ci` für alles zusammen.
 - **GitHub Actions** (`.github/workflows/ci.yml`) bei jedem Push auf `main`, bei Pull Requests und von Hand. Zwei parallele Jobs:
-  - *Code quality:* Stil, PHPStan, Lint und `composer audit` (bekannte Sicherheitslücken in Abhängigkeiten).
+  - *Code quality:* Stil, PHPStan, Lint, `composer audit` (bekannte Sicherheitslücken in Abhängigkeiten) und ShellCheck für die Skripte in `docker/cron/`.
   - *Tests:* echte PostgreSQL 17 als Service-Container, Migrationen ausführen, `doctrine:schema:validate` (Migrationen passen zum Mapping), PHPUnit. Gotenberg wird in Tests gefälscht (ADR-016) und braucht in der CI keinen Dienst.
 - Der Workflow darf nur lesen (`permissions: contents: read`). Ein neuer Push bricht den noch laufenden Lauf derselben Branch ab.
 
@@ -248,10 +261,12 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-27
 ## Offene architektonische Punkte
 
 - **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).
-- **Backup-Aufbewahrung (ADR-012):** Eine konkrete Aufbewahrungsdauer für `pg_dump`-Backups fehlt noch. Gelöschte Daten (30-Tage-Frist, IP nach 7 Tagen) bleiben sonst in Backups erhalten. Dauer, Rotation und Ablageort festlegen.
+- **Externe Ablage der Backups (ADR-012):** Backups liegen lokal in `var/backups/`. Für einen echten Server fehlt der Upload an ein Ziel außerhalb des Servers, mit derselben Aufbewahrung von 7 Tagen.
 - **Benutzer der Cron-Jobs auf einem Linux-Server (ADR-015):** Jobs und PHP-FPM sollten unter demselben Benutzer laufen, damit keine Rechteprobleme in `var/` entstehen.
 - **Farbwechsel zu Indigo und Pixel-Logo (ADR-014, Changes §16):** geplant, Umsetzung nach Wahl des Indigo-Tons.
 
 **Erledigt am 2026-11-26:** Admin-Passwort-Hash (jetzt ADR-006), IP-Freigabe vs. Vorführbarkeit (ADR-006: kein öffentlicher Demo-Login, IP-Sperre nur im echten Betrieb), Zeitzone (ADR-005, ADR-014: `Europe/Berlin`), Zählerüberlauf (ADR-005).
 
 **Erledigt am 2026-11-27:** Scheduler und Cleanup-Command (ADR-015), PDF-Erzeugung sowie Inhalt und Layout der PDF-Dokumente (ADR-016, Changes §8).
+
+**Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012).

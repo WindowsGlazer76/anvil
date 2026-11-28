@@ -57,6 +57,10 @@ jobs:
       - name: Known vulnerabilities in dependencies
         run: composer audit
 
+      # Cron entry point, backup and restore (ADR-012, ADR-015). Preinstalled on the runner.
+      - name: Shell scripts (ShellCheck)
+        run: shellcheck --shell=sh docker/cron/*.sh
+
   tests:
     name: Tests (PostgreSQL 17)
     runs-on: ubuntu-latest

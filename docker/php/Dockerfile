@@ -1,7 +1,8 @@
 FROM php:8.4-fpm-alpine
 
-# Erweiterungen für Symfony + Doctrine/PostgreSQL + Übersetzungen
-RUN apk add --no-cache icu-dev libzip-dev postgresql-dev git unzip \
+# Erweiterungen für Symfony + Doctrine/PostgreSQL + Übersetzungen,
+# dazu pg_dump/pg_restore 17 für die Backups im cron-Container (ADR-012)
+RUN apk add --no-cache icu-dev libzip-dev postgresql-dev postgresql17-client git unzip \
     && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql opcache zip
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

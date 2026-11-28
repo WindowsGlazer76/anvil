@@ -2,7 +2,7 @@
 
 Dieses Runbook sammelt verbindliche Regeln und Verhaltensweisen für die Entwicklung von Anvil. Es wird im Laufe der Zeit erweitert. Code, Bezeichner und Dateinamen sind englisch, Fließtext ist deutsch.
 
-Stand: 2026-11-27
+Stand: 2026-11-28
 
 ---
 
@@ -46,6 +46,8 @@ Für jeden Release werden zwei Dokumentationsdateien geführt:
 - GitHub sichert nur den Code, nicht die Daten.
 - Die Datenbank wird separat gesichert (`pg_dump`), die Ablage liegt außerhalb des Servers.
 - Die Aufbewahrungsdauer der Backups muss zu den Löschfristen aus den Datenschutzregeln passen (siehe `Changes_<version>.md`).
+- Umsetzung: nächtliches `pg_dump` im Cron-Container nach `var/backups/`, 7 Tage Aufbewahrung (ADR-012, Changes §11). Wiederhergestellt wird nur mit `docker/cron/restore.sh`; vorher ein Backup zur Probe in eine eigene Datenbank einspielen (`RESTORE_DATABASE_URL`).
+- Backups enthalten personenbezogene Daten: nie ins Repository, nie in Tickets oder Chats, nicht unverschlüsselt weitergeben.
 
 ---
 

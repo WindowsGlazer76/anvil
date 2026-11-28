@@ -2,7 +2,7 @@
 
 Fachliche und sachliche Festlegungen für den Release **Anvil 0.0.1**. Hält fest, *was* das System tut. Architektonische Entscheidungen stehen in `ADR_0.0.1.md`. Diese Datei wird während der Entwicklung von 0.0.1 fortlaufend aktualisiert und zum Release eingefroren.
 
-Stand: 2026-11-27
+Stand: 2026-11-28
 
 ---
 
@@ -112,6 +112,8 @@ Ein täglicher Command (`app:cleanup-expired-data`) setzt die Fristen ab `create
 
 „Unbearbeitet" heißt: Status OPEN und nie ein Auftrag angelegt. Ein Antrag mit (auch storniertem) Auftrag sowie ein stornierter Antrag gelten als bearbeitet und bleiben. Hinweis: „Alles andere bleibt erhalten" ist eine bewusste Entscheidung; im echten Betrieb sind gesetzliche Aufbewahrungsfristen und anschließende Löschung/Anonymisierung rechtlich zu prüfen. Die Datenschutzerklärung muss die Fristen nennen.
 
+**Backups:** Die Datenbank wird jede Nacht gesichert, 30 Minuten nach dem Cleanup. So enthält ein neues Backup nie Daten, deren Frist schon abgelaufen ist. Backups werden **7 Tage** aufbewahrt und danach gelöscht. Gelöschte Daten sind damit spätestens 7 Tage nach ihrer Löschung auch aus allen Backups verschwunden; eine IP-Adresse existiert also höchstens rund 14 Tage. Eine Wiederherstellung kann bereits gelöschte Daten aus den letzten 7 Tagen zurückbringen; der nächste nächtliche Cleanup entfernt sie wieder. Technisch siehe `ADR_0.0.1.md`, ADR-012.
+
 ## 12. Rechtstexte (Platzhalter)
 
 Impressum, Datenschutzerklärung und AGB werden als Platzhalter angelegt und sind im Footer jeder Seite verlinkt. Inhalte kommen vom späteren Betreiber. Rechtlicher Hinweis: Für einen echten, geschäftsmäßigen Betrieb sind ein Impressum nach § 5 DDG, eine Datenschutzerklärung nach DSGVO und ggf. eine Widerrufsbelehrung verpflichtend.
@@ -198,3 +200,5 @@ Technische Umsetzung siehe `ADR_0.0.1.md`, ADR-014.
 - **Umsetzung von Farbwechsel und Pixel-Logo (Abschnitt 16):** vorgemerkt für später.
 
 **Entschieden am 2026-11-26:** Datum in den Nummern (Abschnitt 7: deutsche Ortszeit), mehr als 9999 Vorgänge pro Tag (Abschnitt 7: Fehlermeldung), Endpreis (Abschnitt 8 C: Pflichtfeld beim Abschluss), Demo-Zugang (Abschnitt 13: kein öffentlicher Demo-Login).
+
+**Entschieden am 2026-11-28:** Aufbewahrung der Backups (Abschnitt 11: 7 Tage).
