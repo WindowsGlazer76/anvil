@@ -123,7 +123,7 @@ Ein täglicher Command (`app:cleanup-expired-data`) setzt die Fristen ab `create
 
 **Backups:** Die Datenbank und die Fotos der Anträge werden jede Nacht gesichert, 30 Minuten nach dem Cleanup. So enthält ein neues Backup nie Daten, deren Frist schon abgelaufen ist. Backups werden **7 Tage** aufbewahrt und danach gelöscht. Gelöschte Daten sind damit spätestens 7 Tage nach ihrer Löschung auch aus allen Backups verschwunden; eine IP-Adresse existiert also höchstens rund 14 Tage. Eine Wiederherstellung kann bereits gelöschte Daten aus den letzten 7 Tagen zurückbringen; der nächste nächtliche Cleanup entfernt sie wieder. Technisch siehe `ADR_0.0.1.md`, ADR-012.
 
-**Cloud-Backups:** Auf dem Server werden die Backups zusätzlich verschlüsselt in einen Cloud-Speicher geladen und dort ebenfalls nach 7 Tagen gelöscht. Anbieter führen solche Löschungen meist einmal täglich aus, es kann also bis zu einen Tag länger dauern. Ein nachgeholter Upload zählt ab dem Hochladen. Der Speicheranbieter ist Auftragsverarbeiter und gehört in die Datenschutzerklärung. Technisch: ADR-020.
+**Cloud-Backups:** Auf dem Server werden die Backups zusätzlich verschlüsselt in einen Cloud-Speicher geladen und dort nach 7 Tagen gelöscht. Durch die Versionierung und weil Anbieter solche Löschungen meist einmal täglich ausführen, kann es rund zwei Tage länger dauern. Ein nachgeholter Upload zählt ab dem Hochladen. Der Speicheranbieter ist Auftragsverarbeiter und gehört in die Datenschutzerklärung. Technisch: ADR-020.
 
 **Server-Logs:** Auf dem Server enthält das Zugriffs-Log nur gekürzte IP-Adressen (letzter Teil entfernt), damit die 7-Tage-Frist nicht über die Logs umgangen wird.
 

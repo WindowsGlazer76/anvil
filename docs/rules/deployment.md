@@ -79,7 +79,7 @@ Solange kein Cloud-Speicher eingetragen ist, liegen die Backups nur im Volume `a
    ```
    Die Zeile `AGE-SECRET-KEY-…` ist der private Schlüssel: in den Passwortmanager und zusätzlich an einen zweiten sicheren Ort. **Ohne ihn sind die Cloud-Backups wertlos.** Er kommt nie auf den Server und nie in einen Chat.
 2. **Bucket** in der EU anlegen, nicht öffentlich, möglichst bei einem anderen Anbieter als der Server. Versionierung einschalten.
-3. **Lifecycle-Regel:** aktuelle Objekte nach 7 Tagen löschen, alte Versionen ebenfalls nach 7 Tagen, abgebrochene Uploads nach 1 Tag. Ohne diese Regel wird in der Cloud nichts gelöscht.
+3. **Lifecycle-Regel:** aktuelle Objekte nach 7 Tagen löschen, **alte Versionen nach 1 Tag** (nicht 7: die Frist beginnt erst mit dem Löschen des aktuellen Objekts, sonst wären es 14 Tage), abgebrochene Uploads nach 1 Tag. Ohne diese Regel wird in der Cloud nichts gelöscht.
 4. **Zugangsschlüssel** nur für diesen Bucket, mit Schreiben (PutObject), Lesen (GetObject) und Auflisten (ListBucket), **ohne Löschen**. Lesen braucht das Upload-Werkzeug zum Prüfen; der Inhalt ist verschlüsselt.
 5. Werte in `.env.prod.local` eintragen (`BACKUP_S3_…`, `BACKUP_AGE_RECIPIENT` = öffentlicher Schlüssel `age1…`), dann `sh docker/prod/compose.sh up -d`.
 6. Einmal von Hand sichern, auflisten, **zurückholen und zur Probe wiederherstellen**.
@@ -87,11 +87,16 @@ Solange kein Cloud-Speicher eingetragen ist, liegen die Backups nur im Volume `a
 ### Aus der Cloud zurückholen
 
 ```bash
-sh docker/prod/compose.sh exec -T cron sh /etc/anvil/fetch.sh                                # auflisten
-sh docker/prod/compose.sh exec -T cron sh /etc/anvil/fetch.sh anvil-<zeit> < schluessel.txt  # holen, entschlüsseln
+sh docker/prod/compose.sh exec -T cron sh /etc/anvil/fetch.sh    # auf dem Server: auflisten
 ```
 
-Danach wie gewohnt `restore.sh`. Die Schlüsseldatei anschließend vom Server löschen; nach einem Einbruch erst auf einem frischen Server verwenden.
+Entschlüsseln **vom eigenen Rechner aus**, damit der Schlüssel nicht als Datei auf dem Server landet:
+
+```bash
+ssh <server> 'cd <projektordner> && sh docker/prod/compose.sh exec -T cron sh /etc/anvil/fetch.sh anvil-<zeit>' < schluessel.txt
+```
+
+Der Schlüssel ist dabei kurz im Arbeitsspeicher des Servers. Nach einem Einbruch deshalb nur auf einem frischen Server wiederherstellen. Danach wie gewohnt `restore.sh`.
 
 ### Warnung bei Ausfall
 

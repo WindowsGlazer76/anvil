@@ -313,7 +313,7 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-30
 **Entscheidung (2026-11-30):**
 - Nach jedem Backup verschlüsselt `docker/cron/upload.sh` beide Dateien mit **age** und lädt sie mit **rclone** in einen S3-kompatiblen Bucket. Der Anbieter bleibt frei wählbar.
 - **Nur der öffentliche Schlüssel** liegt auf dem Server. Entschlüsseln kann nur, wer den privaten Schlüssel hat; `fetch.sh` liest ihn von der Standardeingabe und speichert ihn nicht.
-- **Löschen nach 7 Tagen** übernimmt eine Lifecycle-Regel des Buckets. Der Zugangsschlüssel darf deshalb nicht löschen. Überschreiben fängt die Versionierung auf.
+- **Löschen nach 7 Tagen** übernimmt eine Lifecycle-Regel des Buckets. Der Zugangsschlüssel darf deshalb nicht löschen. Gegen Überschreiben hilft die Versionierung, aber nur einen Tag lang: Länger aufgehobene alte Versionen würden die 7-Tage-Frist verlängern.
 - Fehlgeschlagene Uploads werden beim nächsten Backup nachgeholt (Merker in `var/backups/.uploaded/`). Das lokale Backup bleibt erhalten, der Job endet mit einem Fehler. Eine halbe Konfiguration ist ein Fehler, keine ist erlaubt (lokal).
 - **Warnung:** Healthcheck des Cron-Containers (`check.sh`, 26 Stunden) und optionaler Aufruf eines Überwachungsdienstes (`BACKUP_HEARTBEAT_URL`), der bei Ausbleiben Alarm schlägt. So fällt auch ein ganz ausgefallener Server auf.
 - Cron hat dafür als einziger interner Dienst Internetzugang; die Zugangsdaten bekommt nur er. `deploy.sh` lässt sich von einem Speicherausfall nicht aufhalten.
