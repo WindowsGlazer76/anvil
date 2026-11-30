@@ -9,6 +9,7 @@ use App\Entity\ServiceRequest;
 use App\Enum\ContactSource;
 use App\Enum\RequestType;
 use App\Form\Data\OrderCreationData;
+use App\Security\EnvAdminUserProvider;
 use App\Tests\ResetsDatabase;
 use App\Tests\UsesPhotos;
 use App\Workflow\ServiceWorkflow;
@@ -16,8 +17,6 @@ use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Security\Core\User\UserProviderInterface;
 
 final class AdminAreaTest extends WebTestCase
 {
@@ -240,8 +239,7 @@ final class AdminAreaTest extends WebTestCase
 
     private function logIn(): void
     {
-        /** @var UserProviderInterface<UserInterface> $provider */
-        $provider = self::getContainer()->get('security.user.provider.concrete.admin_in_memory');
-        $this->client->loginUser($provider->loadUserByIdentifier('Ausbildung_FIAE_2026'));
+        $provider = self::getContainer()->get(EnvAdminUserProvider::class);
+        $this->client->loginUser($provider->loadUserByIdentifier('test-admin'));
     }
 }

@@ -2,7 +2,7 @@
 
 Architecture Decision Record für den Release **Anvil 0.0.1**. Hält fest, *wie* das System gebaut ist. Fachliche Entscheidungen stehen in `Changes_0.0.1.md`. Diese Datei wird während der Entwicklung von 0.0.1 fortlaufend aktualisiert und zum Release eingefroren.
 
-Status aller Einträge: **Angenommen** · Stand: 2026-11-28
+Status aller Einträge: **Angenommen** · Stand: 2026-11-30
 
 ---
 
@@ -76,8 +76,8 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-28
 **Kontext:** Der Firmenbereich enthält personenbezogene Kundendaten. Verschleierte oder „verschlüsselte" URLs sind kein Zugriffsschutz, weil URLs in Logs, Verläufen und Screenshots landen.
 
 **Entscheidung:**
-- Symfony-Security-Firewall auf dem Präfix `/admin`, ein In-Memory-Benutzer `Ausbildung_FIAE_2026` (keine Benutzertabelle nötig; bis 2026-11-28 hieß er `admin`).
-- Der Passwort-Hash steht **nicht** in der Konfiguration, sondern in der Umgebungsvariable `ADMIN_PASSWORD_HASH` in `.env.local`. Im öffentlichen Repo wäre ein Hash offline per Brute-Force angreifbar. Ist die Variable leer, kann sich niemand anmelden.
+- Symfony-Security-Firewall auf dem Präfix `/admin`, ein einzelner Benutzer ohne Benutzertabelle. Seit 2026-11-30 liefert ihn `App\Security\EnvAdminUserProvider`; Symfonys `memory`-Provider kann den Namen nicht aus der Umgebung lesen, weil er dort ein Konfigurationsschlüssel ist.
+- Benutzername und Passwort-Hash stehen **nicht** in der Konfiguration, sondern in den Umgebungsvariablen `ADMIN_USERNAME` und `ADMIN_PASSWORD_HASH` in `.env.local`. Im öffentlichen Repo wäre ein Hash offline per Brute-Force angreifbar. Ist eine der Variablen leer, kann sich niemand anmelden. Eine Änderung beendet bestehende Sitzungen.
 - Login per Formular mit CSRF-Token, Login-Throttling (5 Versuche je 15 Minuten), Logout nur per POST mit CSRF-Token.
 - Es gibt keinen öffentlichen Demo-Login. Für Vorführungen zeigt der Entwickler den Firmenbereich selbst.
 - Zusätzlich IP-Freigabe (`allow`/`deny`) für `/admin` in NGINX, nur im echten Betrieb (in `docker/nginx/default.conf` vorbereitet, auskommentiert). Bei wechselnden IPs ein VPN mit fester IP.

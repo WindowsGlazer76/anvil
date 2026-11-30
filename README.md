@@ -29,19 +29,20 @@ docker compose exec php bin/console doctrine:migrations:migrate --no-interaction
 
 ### Zugang zum Firmenbereich
 
-Der Firmenbereich liegt unter <http://localhost:8080/admin> (Benutzer `Ausbildung_FIAE_2026`). Das Passwort wird nie eingecheckt. So richtest du es lokal ein:
+Der Firmenbereich liegt unter <http://localhost:8080/admin>. Benutzername und Passwort werden nie eingecheckt. So richtest du es lokal ein:
 
 ```bash
 docker compose exec php bin/console security:hash-password
 ```
 
-Den ausgegebenen Hash in eine Datei `.env.local` im Projektordner schreiben, **in einfachen Anführungszeichen**, weil der Hash `$`-Zeichen enthält:
+Einen Benutzernamen und den ausgegebenen Hash in eine Datei `.env.local` im Projektordner schreiben, **in einfachen Anführungszeichen**, weil der Hash `$`-Zeichen enthält:
 
 ```dotenv
+ADMIN_USERNAME='...'
 ADMIN_PASSWORD_HASH='$2y$13$...'
 ```
 
-Ohne diesen Eintrag kann sich niemand anmelden.
+Fehlt einer der beiden Einträge, kann sich niemand anmelden.
 
 ### Löschfristen und Cron
 

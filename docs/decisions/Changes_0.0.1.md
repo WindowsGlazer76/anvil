@@ -2,7 +2,7 @@
 
 Fachliche und sachliche Festlegungen für den Release **Anvil 0.0.1**. Hält fest, *was* das System tut. Architektonische Entscheidungen stehen in `ADR_0.0.1.md`. Diese Datei wird während der Entwicklung von 0.0.1 fortlaufend aktualisiert und zum Release eingefroren.
 
-Stand: 2026-11-28
+Stand: 2026-11-30
 
 ---
 
@@ -150,7 +150,7 @@ Es gibt keinen öffentlichen Demo-Zugang zum Firmenbereich. Bei Vorführungen ze
 - **Kundendaten:** Filter „Alle / Ohne Kontext / Mit Kontext“. Die Detailseite zeigt alle Kundendaten und verlinkt, falls vorhanden, Antrag, Aufträge und Auftragsabschlüsse.
 - Vor jedem Storno fragt die Oberfläche nach einer Bestätigung.
 
-**Anmeldeseite** (`/admin/login`): Überschrift und Anmeldefeld stehen waagerecht und senkrecht in der Mitte des Inhaltsbereichs. Benutzername: `Ausbildung_FIAE_2026` (seit 2026-11-28, vorher `admin`); das Passwort steht nur als Hash in `.env.local`.
+**Anmeldeseite** (`/admin/login`): Überschrift und Anmeldefeld stehen waagerecht und senkrecht in der Mitte des Inhaltsbereichs. Benutzername und Passwort-Hash stehen nur in `.env.local` (seit 2026-11-30, technisch: `ADR_0.0.1.md`, ADR-006).
 
 **Schutz der öffentlichen Formulare:** höchstens 5 Einsendungen je IP-Adresse in 15 Minuten, danach ein Hinweis „Zu viele Anfragen“. Im Firmenbereich sind höchstens 5 Login-Versuche in 15 Minuten möglich.
 

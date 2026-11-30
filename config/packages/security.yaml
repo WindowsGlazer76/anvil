@@ -3,14 +3,11 @@ security:
         Symfony\Component\Security\Core\User\InMemoryUser: 'auto'
 
     providers:
-        # One admin user, no user table (ADR-006). The password hash is never committed:
-        # it comes from ADMIN_PASSWORD_HASH in .env.local (see README).
-        admin_in_memory:
-            memory:
-                users:
-                    Ausbildung_FIAE_2026:
-                        password: '%env(ADMIN_PASSWORD_HASH)%'
-                        roles: ['ROLE_ADMIN']
+        # One admin user, no user table (ADR-006). Name and password hash are never
+        # committed: they come from ADMIN_USERNAME and ADMIN_PASSWORD_HASH in .env.local
+        # (see README).
+        admin_from_env:
+            id: App\Security\EnvAdminUserProvider
 
     firewalls:
         dev:
@@ -19,7 +16,7 @@ security:
             security: false
         main:
             lazy: true
-            provider: admin_in_memory
+            provider: admin_from_env
             form_login:
                 login_path: admin_login
                 check_path: admin_login

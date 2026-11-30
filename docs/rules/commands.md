@@ -33,7 +33,7 @@ docker compose exec php bin/console doctrine:migrations:migrate --no-interaction
 docker compose exec php bin/console security:hash-password
 ```
 
-Den ausgegebenen Hash in `.env.local` eintragen, in einfachen Anführungszeichen: `ADMIN_PASSWORD_HASH='$2y$13$...'` (siehe README). `.env.local` wird nie eingecheckt (Runbook §3).
+Benutzername und Hash in `.env.local` eintragen, in einfachen Anführungszeichen: `ADMIN_USERNAME='...'` und `ADMIN_PASSWORD_HASH='$2y$13$...'` (siehe README). `.env.local` wird nie eingecheckt (Runbook §3).
 
 ## 3. Logs und Fehlersuche
 
