@@ -69,7 +69,35 @@ Das setzt nur den Code zurück. Hat das Update die Datenbank geändert, zusätzl
 | Anzeigen | `sh docker/prod/compose.sh exec cron ls -l var/backups` |
 | Einspielen (**überschreibt die Daten**) | `sh docker/prod/compose.sh exec cron sh /etc/anvil/restore.sh var/backups/anvil-<zeit>.dump --yes` |
 
-Die Backups liegen im Volume `anvil-prod_backups`, also noch **auf demselben Server**. Der Upload in einen Cloud-Speicher fehlt (Runbook §4).
+Solange kein Cloud-Speicher eingetragen ist, liegen die Backups nur im Volume `anvil-prod_backups`, also **auf demselben Server** (Runbook §4).
+
+### Cloud-Speicher einrichten
+
+1. **Schlüsselpaar auf dem eigenen Rechner** erzeugen, nicht auf dem Server (lokale Umgebung muss laufen):
+   ```bash
+   docker compose exec cron age-keygen
+   ```
+   Die Zeile `AGE-SECRET-KEY-…` ist der private Schlüssel: in den Passwortmanager und zusätzlich an einen zweiten sicheren Ort. **Ohne ihn sind die Cloud-Backups wertlos.** Er kommt nie auf den Server und nie in einen Chat.
+2. **Bucket** in der EU anlegen, nicht öffentlich, möglichst bei einem anderen Anbieter als der Server. Versionierung einschalten.
+3. **Lifecycle-Regel:** aktuelle Objekte nach 7 Tagen löschen, alte Versionen ebenfalls nach 7 Tagen, abgebrochene Uploads nach 1 Tag. Ohne diese Regel wird in der Cloud nichts gelöscht.
+4. **Zugangsschlüssel** nur für diesen Bucket, mit Schreiben (PutObject), Lesen (GetObject) und Auflisten (ListBucket), **ohne Löschen**. Lesen braucht das Upload-Werkzeug zum Prüfen; der Inhalt ist verschlüsselt.
+5. Werte in `.env.prod.local` eintragen (`BACKUP_S3_…`, `BACKUP_AGE_RECIPIENT` = öffentlicher Schlüssel `age1…`), dann `sh docker/prod/compose.sh up -d`.
+6. Einmal von Hand sichern, auflisten, **zurückholen und zur Probe wiederherstellen**.
+
+### Aus der Cloud zurückholen
+
+```bash
+sh docker/prod/compose.sh exec -T cron sh /etc/anvil/fetch.sh                                # auflisten
+sh docker/prod/compose.sh exec -T cron sh /etc/anvil/fetch.sh anvil-<zeit> < schluessel.txt  # holen, entschlüsseln
+```
+
+Danach wie gewohnt `restore.sh`. Die Schlüsseldatei anschließend vom Server löschen; nach einem Einbruch erst auf einem frischen Server verwenden.
+
+### Warnung bei Ausfall
+
+- `sh docker/prod/compose.sh ps` zeigt `cron` als `unhealthy`, wenn das letzte Backup älter als 26 Stunden ist oder nicht in der Cloud ankam.
+- Für eine Nachricht aufs Handy oder per E-Mail: bei einem Überwachungsdienst einen „Heartbeat“ anlegen (Abstand 1 Tag) und die Adresse als `BACKUP_HEARTBEAT_URL` eintragen. Bleibt der Aufruf aus, meldet sich der Dienst. Übertragen wird nur der Aufruf selbst.
+- Nach einem Update kann der erste Upload fehlschlagen, ohne das Update aufzuhalten; `deploy.sh` warnt dann.
 
 > **Achtung:** `sh docker/prod/compose.sh down -v` löscht Datenbank, Fotos, Backups und Zertifikat.
 

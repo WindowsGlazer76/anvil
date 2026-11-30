@@ -7,8 +7,9 @@
 FROM php:8.4-fpm-alpine AS base
 
 # Erweiterungen für Symfony + Doctrine/PostgreSQL + Übersetzungen,
-# dazu pg_dump/pg_restore 17 für die Backups (ADR-012) und su-exec für die Cron-Jobs (ADR-015)
-RUN apk add --no-cache icu-dev libzip-dev postgresql-dev postgresql17-client su-exec \
+# dazu pg_dump/pg_restore 17, age und rclone für die Backups (ADR-012, ADR-020) und
+# su-exec für die Cron-Jobs (ADR-015)
+RUN apk add --no-cache icu-dev libzip-dev postgresql-dev postgresql17-client su-exec age rclone \
     && docker-php-ext-install -j"$(nproc)" intl pdo_pgsql opcache zip
 
 # UTC als Server-Zeitzone (ADR-004: Speicherung in UTC)

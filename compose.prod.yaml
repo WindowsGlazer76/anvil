@@ -74,10 +74,24 @@ services:
     environment:
       <<: *app-environment
       JOB_USER: www-data
+      # Cloud storage for backups (ADR-020), empty = local backups only.
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
+      BACKUP_HEARTBEAT_URL: ${BACKUP_HEARTBEAT_URL:-}
     volumes:
       - uploads:/var/www/html/var/uploads
       - backups:/var/www/html/var/backups
-    networks: [internal]
+    # public: only to reach the cloud storage.
+    networks: [internal, public]
+    healthcheck:
+      test: ["CMD", "sh", "/etc/anvil/check.sh"]
+      interval: 10m
+      timeout: 10s
+      retries: 1
     depends_on:
       db: { condition: service_healthy }
 
@@ -130,7 +144,7 @@ services:
 
 networks:
   public:
-  # No way to the internet: database, PHP and PDF service.
+  # No way to the internet from here: database, PHP and PDF service.
   internal:
     internal: true
 

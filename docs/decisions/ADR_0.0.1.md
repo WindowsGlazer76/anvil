@@ -162,7 +162,7 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-30
 - Verworfen: eigenes Backup-Image oder ein Symfony-Command. `pg_dump` ist ein einzelner Aufruf, ein Shell-Skript im vorhandenen Cron-Container ist das Einfachste.
 - **Fotos (ADR-018, ergänzt am 2026-11-28):** Jedes Backup besteht aus zwei Dateien mit demselben Zeitstempel: `anvil-<Zeit>.dump` und `anvil-<Zeit>.images.tar` mit dem Foto-Ordner (unkomprimiert, Fotos sind schon komprimiert). Beide werden vor dem Umbenennen geprüft (`tar -tf`) und gemeinsam nach 7 Tagen gelöscht. `restore.sh` stellt die Fotos aus dem Archiv neben dem Dump wieder her: erst in einen Nachbarordner entpacken, dann tauschen, Eigentümer `www-data` (`UPLOAD_OWNER`), damit PHP-FPM sie lesen kann. Im Prüfmodus (`RESTORE_DATABASE_URL`) wird das Archiv nur gelesen. Ältere Backups ohne Archiv lassen die Fotos unverändert. Der Foto-Ordner wird nie vom Backup-Skript angelegt, weil er sonst root gehören würde.
 
-**Noch offen:** Die Ablage außerhalb des Servers (Runbook §4), für Datenbank **und Fotos**. Lokal liegen die Backups im Projektordner. Für einen echten Server fehlt ein Upload an ein externes Ziel (z. B. S3-kompatibler Speicher, etwa IONOS Object Storage), der dort ebenfalls nach 7 Tagen löscht.
+**Ablage außerhalb des Servers:** seit 2026-11-30 vorbereitet, siehe ADR-020.
 
 ---
 
@@ -295,7 +295,7 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-30
 - **HTTPS:** NGINX mit Let's Encrypt, Certbot im eigenen Container (Webroot-Verfahren, Erneuerung zweimal täglich geprüft, NGINX lädt alle 12 Stunden neu). Ohne Zertifikat startet NGINX mit einem selbstsignierten. HSTS (30 Tage) nur mit echtem Zertifikat. Lokal bleibt es bei HTTP.
 - **Seitenschutz:** Basic Auth vor der ganzen Seite, standardmäßig an; ohne Zugangsdaten startet NGINX nicht. Ausgenommen ist nur der Nachweis für Let's Encrypt. Optional IP-Liste für `/admin`.
 - **CSP** ohne Inline-Skripte und fremde Domains. Dafür ersetzt ein einfacher Stylesheet- und Skript-Link die Import-Map; damit entfällt auch ein Polyfill, das alte Browser von einer fremden Domain geladen hätten.
-- **Netze:** Datenbank, PHP, Cron und Gotenberg liegen in einem internen Netz ohne Internetzugang. Nach außen offen sind nur 80 und 443. Anfragen an andere Hostnamen beantwortet NGINX nicht.
+- **Netze:** Datenbank, PHP und Gotenberg liegen in einem internen Netz ohne Internetzugang; Cron erreicht zusätzlich den Cloud-Speicher (ADR-020). Nach außen offen sind nur 80 und 443. Anfragen an andere Hostnamen beantwortet NGINX nicht.
 - **Logs:** IP-Adressen gekürzt, ohne Query-String; Fehler-Log nur ab `crit`, weil es volle Adressen enthielte. Größe je Dienst begrenzt.
 - **Benutzer der Cron-Jobs:** `run-job.sh` startet Jobs in Produktion als `www-data`, demselben Benutzer wie PHP-FPM (`JOB_USER`), lokal weiter als root.
 - **Geheimnisse** erzeugt `docker/prod/setup.sh` zufällig, Passwörter werden nur gehasht gespeichert. `deploy.sh` baut, sichert, migriert, startet und prüft eine Seite über NGINX und PHP.
@@ -306,10 +306,26 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-30
 
 ---
 
+## ADR-020 – Verschlüsselter Backup-Upload in einen Cloud-Speicher
+
+**Kontext:** Backups müssen außerhalb des Servers liegen (ADR-012). Sie enthalten personenbezogene Daten, und ein Angreifer auf dem Server soll sie weder lesen noch löschen können.
+
+**Entscheidung (2026-11-30):**
+- Nach jedem Backup verschlüsselt `docker/cron/upload.sh` beide Dateien mit **age** und lädt sie mit **rclone** in einen S3-kompatiblen Bucket. Der Anbieter bleibt frei wählbar.
+- **Nur der öffentliche Schlüssel** liegt auf dem Server. Entschlüsseln kann nur, wer den privaten Schlüssel hat; `fetch.sh` liest ihn von der Standardeingabe und speichert ihn nicht.
+- **Löschen nach 7 Tagen** übernimmt eine Lifecycle-Regel des Buckets. Der Zugangsschlüssel darf deshalb nicht löschen. Überschreiben fängt die Versionierung auf.
+- Fehlgeschlagene Uploads werden beim nächsten Backup nachgeholt (Merker in `var/backups/.uploaded/`). Das lokale Backup bleibt erhalten, der Job endet mit einem Fehler. Eine halbe Konfiguration ist ein Fehler, keine ist erlaubt (lokal).
+- **Warnung:** Healthcheck des Cron-Containers (`check.sh`, 26 Stunden) und optionaler Aufruf eines Überwachungsdienstes (`BACKUP_HEARTBEAT_URL`), der bei Ausbleiben Alarm schlägt. So fällt auch ein ganz ausgefallener Server auf.
+- Cron hat dafür als einziger interner Dienst Internetzugang; die Zugangsdaten bekommt nur er. `deploy.sh` lässt sich von einem Speicherausfall nicht aufhalten.
+- Verworfen: restic (braucht zum Aufräumen Löschrechte und das Passwort auf dem Server), rclone crypt (symmetrischer Schlüssel auf dem Server).
+
+**Konsequenzen:** Geht der private Schlüssel verloren, sind die Cloud-Backups unbrauchbar. Jedes Backup enthält alle Fotos; bei vielen Fotos wächst die Datenmenge entsprechend. Getestet gegen einen lokalen S3-Server, nicht gegen einen echten Anbieter.
+
+---
+
 ## Offene architektonische Punkte
 
-- **Externe Ablage der Backups (ADR-012, ADR-018):** Backups der Datenbank und der Fotos liegen lokal in `var/backups/`. Für einen echten Server fehlt der Upload an ein Ziel außerhalb des Servers (geplant: gemieteter Cloud-Speicher), mit derselben Aufbewahrung von 7 Tagen.
-- **Warnung bei ausgefallenen Backups (ADR-012):** Schlägt ein Backup fehl, steht das bisher nur im Log.
+- **Cloud-Speicher (ADR-020):** Der Upload ist fertig; Anbieter, Bucket mit Lifecycle-Regel und Schlüsselpaar fehlen noch.
 
 **Erledigt am 2026-11-26:** Admin-Passwort-Hash (jetzt ADR-006), IP-Freigabe vs. Vorführbarkeit (ADR-006: kein öffentlicher Demo-Login, IP-Sperre nur im echten Betrieb), Zeitzone (ADR-005, ADR-014: `Europe/Berlin`), Zählerüberlauf (ADR-005).
 
@@ -317,4 +333,4 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-30
 
 **Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012), Farbschema mit Logo-Farbe `#6155ff`, Grau und Minzgrün sowie Pixel-Logo (ADR-014), Fotos zu Anträgen (ADR-018).
 
-**Erledigt am 2026-11-30:** Benutzername aus der Umgebung (ADR-006), TLS, Benutzer der Cron-Jobs und Produktionsbetrieb (ADR-019).
+**Erledigt am 2026-11-30:** Benutzername aus der Umgebung (ADR-006), TLS, Benutzer der Cron-Jobs und Produktionsbetrieb (ADR-019), Backup-Upload und Warnung bei Ausfall (ADR-020).

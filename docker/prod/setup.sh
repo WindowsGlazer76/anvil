@@ -89,5 +89,16 @@ APP_SECRET='$app_secret'
 POSTGRES_PASSWORD='$db_password'
 ADMIN_USERNAME='$admin_user'
 ADMIN_PASSWORD_HASH='$admin_hash'
+
+# Cloud storage for backups, all empty = local only (docs/rules/deployment.md).
+BACKUP_S3_ENDPOINT=''
+BACKUP_S3_REGION=''
+BACKUP_S3_BUCKET=''
+BACKUP_S3_ACCESS_KEY_ID=''
+BACKUP_S3_SECRET_ACCESS_KEY=''
+# Public key only (age1...); the private key must never be on this server.
+BACKUP_AGE_RECIPIENT=''
+# Optional: address of a monitor that expects a call after every backup.
+BACKUP_HEARTBEAT_URL=''
 EOF
 echo "anvil-setup: wrote $env_file" >&2

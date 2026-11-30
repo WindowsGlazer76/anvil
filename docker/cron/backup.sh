@@ -63,3 +63,15 @@ echo "anvil-backup: wrote $stamp.dump ($(wc -c < "$dump") bytes) and $stamp.imag
 # exactly one backup per day for the retention period.
 find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'anvil-*.dump' -o -name 'anvil-*.images.tar' \) \
     -mtime +"$((BACKUP_RETENTION_DAYS - 1))" -print -exec rm -f {} + | sed 's/^/anvil-backup: deleted /'
+
+# Off the server (ADR-020). A failed upload keeps the local backup, is reported as an
+# error and is made up for with the next backup. deploy.sh skips it.
+if [ "${BACKUP_UPLOAD:-on}" = "on" ]; then
+    sh "$(dirname "$0")/upload.sh"
+    # Tells an external monitor that everything worked; it raises the alarm if the
+    # call stays away. A monitor that cannot be reached is no failed backup.
+    if [ -n "${BACKUP_HEARTBEAT_URL:-}" ]; then
+        wget -q -T 20 -O /dev/null "$BACKUP_HEARTBEAT_URL" \
+            || echo "anvil-backup: heartbeat could not be sent" >&2
+    fi
+fi

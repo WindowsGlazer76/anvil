@@ -59,7 +59,7 @@ jobs:
 
       # Cron entry point, backup and restore (ADR-012, ADR-015). Preinstalled on the runner.
       - name: Shell scripts (ShellCheck)
-        run: shellcheck --shell=sh docker/cron/*.sh docker/web/*.sh docker/prod/*.sh
+        run: shellcheck -x --shell=sh docker/cron/*.sh docker/web/*.sh docker/prod/*.sh
 
   tests:
     name: Tests (PostgreSQL 17)

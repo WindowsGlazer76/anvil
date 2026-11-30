@@ -50,6 +50,7 @@ Für jeden Release werden zwei Dokumentationsdateien geführt:
   - Lokal in der Entwicklung reicht `var/backups/` zum Üben und Testen. Im echten Betrieb gilt ein Backup erst als vorhanden, wenn es außerhalb des Servers liegt.
 - Die Aufbewahrungsdauer der Backups muss zu den Löschfristen aus den Datenschutzregeln passen (siehe `Changes_<version>.md`).
 - Umsetzung: nächtliches `pg_dump` plus Archiv der Antragsfotos im Cron-Container nach `var/backups/`, 7 Tage Aufbewahrung (ADR-012, ADR-018, Changes §11). Datenbank und Fotos gehören zusammen: immer beide sichern und beide wiederherstellen. Wiederhergestellt wird nur mit `docker/cron/restore.sh`; vorher ein Backup zur Probe in eine eigene Datenbank einspielen (`RESTORE_DATABASE_URL`).
+- Cloud-Backups sind verschlüsselt (ADR-020). Der private Schlüssel liegt nie auf dem Server und an mindestens zwei sicheren Orten. Einmal im Vierteljahr ein Backup aus der Cloud holen und zur Probe wiederherstellen.
 - Backups enthalten personenbezogene Daten: nie ins Repository, nie in Tickets oder Chats, nicht unverschlüsselt weitergeben.
 
 ---
