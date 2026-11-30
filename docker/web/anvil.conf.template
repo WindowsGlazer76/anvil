@@ -1,0 +1,115 @@
+# Anvil production web server (ADR-019). ANVIL_* is filled in at container start,
+# /etc/nginx/anvil/*.conf is written by 15-anvil.sh.
+
+# Access log without full IP addresses (Changes §11): last part removed.
+map $remote_addr $anvil_ip {
+    ~(?P<ip>\d+\.\d+\.\d+)\.     $ip.0;
+    ~(?P<ip>[^:]+:[^:]+):        $ip::;
+    default                      0.0.0.0;
+}
+# Path as requested, without the query string.
+map $request_uri $anvil_path {
+    ~^(?P<path>[^?]*)            $path;
+}
+log_format anvil '$anvil_ip [$time_iso8601] "$request_method $anvil_path" $status $body_bytes_sent';
+
+# Every server sets its own access_log: at this level the log of nginx.conf with full
+# IP addresses would be written as well. The error log would contain them, too.
+error_log /var/log/nginx/error.log crit;
+
+server_tokens off;
+client_max_body_size 32m;
+gzip on;
+gzip_types text/css application/javascript image/svg+xml;
+
+ssl_certificate     /etc/nginx/anvil/fullchain.pem;
+ssl_certificate_key /etc/nginx/anvil/privkey.pem;
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_session_cache shared:anvil:5m;
+ssl_session_tickets off;
+
+# Health check, only inside the container: loads a page through PHP, without the
+# site protection.
+server {
+    listen 127.0.0.1:8081;
+    access_log off;
+    root /var/www/html/public;
+    location / {
+        include /etc/nginx/anvil-fastcgi.conf;
+        fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+    }
+}
+
+# Requests for any other host name (bots, bare IP address) get no answer.
+server {
+    listen 80 default_server;
+    listen 443 ssl default_server;
+    server_name _;
+    access_log off;
+    return 444;
+}
+
+server {
+    listen 80;
+    server_name ${ANVIL_DOMAIN};
+    access_log /var/log/nginx/access.log anvil;
+
+    # Proof for Let's Encrypt that the domain is ours.
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme;
+        default_type text/plain;
+    }
+    location / { return 301 https://$host${ANVIL_HTTPS_SUFFIX}$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${ANVIL_DOMAIN};
+    access_log /var/log/nginx/access.log anvil;
+    root /var/www/html/public;
+
+    # ADR-008. No inline scripts or styles, nothing from other domains.
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    include /etc/nginx/anvil/hsts.conf;
+
+    # Password in front of the whole site (ANVIL_SITE_PROTECTION).
+    include /etc/nginx/anvil/protection.conf;
+
+    location / {
+        try_files $uri /index.php$is_args$args;
+    }
+
+    # ADR-006: optionally only certain IP addresses (ANVIL_ADMIN_IPS). The rewrite to
+    # index.php stays in this location, otherwise the addresses would not be checked.
+    location ^~ /admin {
+        include /etc/nginx/anvil/admin.conf;
+        include /etc/nginx/anvil-fastcgi.conf;
+        fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+    }
+
+    # File names contain a hash of the content.
+    location ^~ /assets/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+
+    # Reached by the rewrite above, or directly as /index.php/admin: the latter is
+    # not a supported URL and would bypass the address check, so it is refused.
+    location = /index.php {
+        internal;
+        include /etc/nginx/anvil-fastcgi.conf;
+        fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+    }
+
+    # Keine anderen PHP-Dateien und keine versteckten Dateien ausliefern
+    location ~ \.php(/|$) { return 404; }
+    location ~ /\. { return 404; }
+}

@@ -285,14 +285,36 @@ Status aller Einträge: **Angenommen** · Stand: 2026-11-30
 
 ---
 
+## ADR-019 – Produktionsbetrieb
+
+**Kontext:** Anvil soll auf einem gemieteten Server laufen. Die bisherige Aufstellung ist nur für die Entwicklung gedacht: eingehängter Code, `APP_ENV=dev`, HTTP, Standardpasswörter.
+
+**Entscheidung (2026-11-30):**
+- **Eigene Datei `compose.prod.yaml`** mit eigenem Projektnamen `anvil-prod` statt einer Überlagerung der Entwicklungsdatei. Aufruf nur über `docker/prod/compose.sh`, Werte aus `.env.prod.local` (nicht im Git).
+- **Images:** ein Dockerfile mit den Stufen `dev`, `prod` (Code, Abhängigkeiten ohne Entwicklungspakete, kompilierte Assets, vorgewärmter Cache) und `web` (NGINX mit den öffentlichen Dateien desselben Builds). Der Code gehört root, beschreibbar ist nur `var/`. `.dockerignore` hält Geheimnisse und private Notizen aus den Images.
+- **HTTPS:** NGINX mit Let's Encrypt, Certbot im eigenen Container (Webroot-Verfahren, Erneuerung zweimal täglich geprüft, NGINX lädt alle 12 Stunden neu). Ohne Zertifikat startet NGINX mit einem selbstsignierten. HSTS (30 Tage) nur mit echtem Zertifikat. Lokal bleibt es bei HTTP.
+- **Seitenschutz:** Basic Auth vor der ganzen Seite, standardmäßig an; ohne Zugangsdaten startet NGINX nicht. Ausgenommen ist nur der Nachweis für Let's Encrypt. Optional IP-Liste für `/admin`.
+- **CSP** ohne Inline-Skripte und fremde Domains. Dafür ersetzt ein einfacher Stylesheet- und Skript-Link die Import-Map; damit entfällt auch ein Polyfill, das alte Browser von einer fremden Domain geladen hätten.
+- **Netze:** Datenbank, PHP, Cron und Gotenberg liegen in einem internen Netz ohne Internetzugang. Nach außen offen sind nur 80 und 443. Anfragen an andere Hostnamen beantwortet NGINX nicht.
+- **Logs:** IP-Adressen gekürzt, ohne Query-String; Fehler-Log nur ab `crit`, weil es volle Adressen enthielte. Größe je Dienst begrenzt.
+- **Benutzer der Cron-Jobs:** `run-job.sh` startet Jobs in Produktion als `www-data`, demselben Benutzer wie PHP-FPM (`JOB_USER`), lokal weiter als root.
+- **Geheimnisse** erzeugt `docker/prod/setup.sh` zufällig, Passwörter werden nur gehasht gespeichert. `deploy.sh` baut, sichert, migriert, startet und prüft eine Seite über NGINX und PHP.
+- `symfony/monolog-bundle` ist jetzt eine normale Abhängigkeit; als Entwicklungspaket fehlte es in Produktion.
+- Verworfen: Caddy oder Traefik vor NGINX (zusätzlicher Proxy, dann wären Trusted Proxies nötig) und ein Image-Registry (ein Server, Build dort genügt).
+
+**Konsequenzen:** Lokal und auf dem Server laufen dieselben Basis-Images. Geprüft wurde lokal mit selbstsigniertem Zertifikat; Let's Encrypt, echte Client-IP und Verhalten auf Linux erst auf dem Server (`docs/rules/deployment.md`). Während eines Updates ist die Seite kurz nicht erreichbar.
+
+---
+
 ## Offene architektonische Punkte
 
-- **TLS-Zertifikate:** Für Let's Encrypt (ADR-008) fehlt ein Dienst in Docker Compose (z. B. Certbot). Offen ist auch, wie die lokale Entwicklung läuft (HTTP oder selbstsigniertes Zertifikat).
 - **Externe Ablage der Backups (ADR-012, ADR-018):** Backups der Datenbank und der Fotos liegen lokal in `var/backups/`. Für einen echten Server fehlt der Upload an ein Ziel außerhalb des Servers (geplant: gemieteter Cloud-Speicher), mit derselben Aufbewahrung von 7 Tagen.
-- **Benutzer der Cron-Jobs auf einem Linux-Server (ADR-015):** Jobs und PHP-FPM sollten unter demselben Benutzer laufen, damit keine Rechteprobleme in `var/` entstehen.
+- **Warnung bei ausgefallenen Backups (ADR-012):** Schlägt ein Backup fehl, steht das bisher nur im Log.
 
 **Erledigt am 2026-11-26:** Admin-Passwort-Hash (jetzt ADR-006), IP-Freigabe vs. Vorführbarkeit (ADR-006: kein öffentlicher Demo-Login, IP-Sperre nur im echten Betrieb), Zeitzone (ADR-005, ADR-014: `Europe/Berlin`), Zählerüberlauf (ADR-005).
 
 **Erledigt am 2026-11-27:** Scheduler und Cleanup-Command (ADR-015), PDF-Erzeugung sowie Inhalt und Layout der PDF-Dokumente (ADR-016, Changes §8).
 
 **Erledigt am 2026-11-28:** Backup-Aufbewahrung, Rotation und lokale Ablage (ADR-012), Farbschema mit Logo-Farbe `#6155ff`, Grau und Minzgrün sowie Pixel-Logo (ADR-014), Fotos zu Anträgen (ADR-018).
+
+**Erledigt am 2026-11-30:** Benutzername aus der Umgebung (ADR-006), TLS, Benutzer der Cron-Jobs und Produktionsbetrieb (ADR-019).

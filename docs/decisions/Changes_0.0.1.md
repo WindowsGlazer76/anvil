@@ -123,6 +123,8 @@ Ein täglicher Command (`app:cleanup-expired-data`) setzt die Fristen ab `create
 
 **Backups:** Die Datenbank und die Fotos der Anträge werden jede Nacht gesichert, 30 Minuten nach dem Cleanup. So enthält ein neues Backup nie Daten, deren Frist schon abgelaufen ist. Backups werden **7 Tage** aufbewahrt und danach gelöscht. Gelöschte Daten sind damit spätestens 7 Tage nach ihrer Löschung auch aus allen Backups verschwunden; eine IP-Adresse existiert also höchstens rund 14 Tage. Eine Wiederherstellung kann bereits gelöschte Daten aus den letzten 7 Tagen zurückbringen; der nächste nächtliche Cleanup entfernt sie wieder. Technisch siehe `ADR_0.0.1.md`, ADR-012.
 
+**Server-Logs:** Auf dem Server enthält das Zugriffs-Log nur gekürzte IP-Adressen (letzter Teil entfernt), damit die 7-Tage-Frist nicht über die Logs umgangen wird.
+
 ## 12. Rechtstexte (Platzhalter)
 
 Impressum, Datenschutzerklärung und AGB werden als Platzhalter angelegt und sind im Footer jeder Seite verlinkt. Inhalte kommen vom späteren Betreiber. Rechtlicher Hinweis: Für einen echten, geschäftsmäßigen Betrieb sind ein Impressum nach § 5 DDG, eine Datenschutzerklärung nach DSGVO und ggf. eine Widerrufsbelehrung verpflichtend.
@@ -132,6 +134,8 @@ Impressum, Datenschutzerklärung und AGB werden als Platzhalter angelegt und sin
 Anvil ist ein Demo-Projekt ohne echten Betreiber. Das README weist darauf hin, keine echten Daten einzugeben. **Oberfläche und PDFs tragen seit 2026-11-28 keine Demo- und Platzhalter-Labels mehr** (kein Demo-Hinweis unter der Menüleiste, kein Demo-Hinweis am Ende der PDFs, kein Platzhalter-Hinweis auf Impressum und Datenschutz). Eine Ausnahme ist die AGB-Fassung vom 2026-11-26: Sie ist versioniert und darf nicht mehr geändert werden (ADR-009), ihr Platzhalter-Hinweis bleibt deshalb stehen.
 
 Es gibt keinen öffentlichen Demo-Zugang zum Firmenbereich. Bei Vorführungen zeigt der Entwickler den Firmenbereich selbst (technisch: `ADR_0.0.1.md`, ADR-006).
+
+**Betrieb auf dem Server:** Die ganze Seite liegt zunächst hinter einem Passwort. Abgeschaltet wird es erst, wenn Impressum, Datenschutzerklärung und AGB vollständig sind (technisch: `ADR_0.0.1.md`, ADR-019).
 
 ## 14. Oberfläche
 

@@ -19,7 +19,9 @@ services:
 
   php:
     build:
-      context: ./docker/php
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
     volumes:
       - ./:/var/www/html
     environment: *app-environment
@@ -48,7 +50,9 @@ services:
   # Scheduled jobs (ADR-015). Same image as php, runs busybox crond instead of PHP-FPM.
   cron:
     build:
-      context: ./docker/php
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
     command: ["sh", "/etc/anvil/entrypoint.sh"]
     volumes:
       - ./:/var/www/html

@@ -59,7 +59,7 @@ jobs:
 
       # Cron entry point, backup and restore (ADR-012, ADR-015). Preinstalled on the runner.
       - name: Shell scripts (ShellCheck)
-        run: shellcheck --shell=sh docker/cron/*.sh
+        run: shellcheck --shell=sh docker/cron/*.sh docker/web/*.sh docker/prod/*.sh
 
   tests:
     name: Tests (PostgreSQL 17)
@@ -112,3 +112,29 @@ jobs:
 
       - name: Tests (PHPUnit)
         run: composer test
+
+  images:
+    name: Production images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          docker build -q -f docker/php/Dockerfile --target prod -t anvil-app .
+          docker build -q -f docker/php/Dockerfile --target web -t anvil-web .
+
+      - name: Application boots in production mode
+        run: docker run --rm anvil-app php bin/console about
+
+      # CI-only dummy values, not secrets. "php" must resolve for nginx -t.
+      - name: NGINX configuration is valid
+        run: >-
+          docker run --rm --add-host php:127.0.0.1 -e ANVIL_DOMAIN=localhost
+          -e ANVIL_SITE_AUTH=ci:unused -e ANVIL_HTTPS_SUFFIX= anvil-web nginx -t
+
+      - name: Compose file is valid
+        run: >-
+          APP_SECRET=ci ANVIL_DOMAIN=localhost POSTGRES_PASSWORD=ci
+          docker compose -f compose.prod.yaml config --quiet

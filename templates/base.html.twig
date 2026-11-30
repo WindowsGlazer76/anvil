@@ -7,10 +7,9 @@
         <title>{% block title %}{{ block('headline')|striptags|trim }}{% endblock %} · Anvil</title>
         {# Pixel anvil on the logo color (Changes §16), generated with templates/components/_logo.svg.twig. #}
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-        {% block stylesheets %}{% endblock %}
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+        {# No import map: it needs inline scripts, which the CSP forbids (ADR-008, ADR-019). #}
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        <script type="module" src="{{ asset('app.js') }}"></script>
     </head>
     <body class="{% block body_class %}{% endblock %}">
         <header class="shell">

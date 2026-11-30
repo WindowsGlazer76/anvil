@@ -102,3 +102,4 @@ Einzeln: `composer cs` (PHP-CS-Fixer), `composer stan` (PHPStan, Stufe max), `co
 - [Fachliche Entscheidungen (Changes)](docs/decisions/Changes_0.0.1.md)
 - [Runbook](docs/rules/runbook.md)
 - [Befehle für die lokale Umgebung](docs/rules/commands.md)
+- [Betrieb auf einem Server](docs/rules/deployment.md)
