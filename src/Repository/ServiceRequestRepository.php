@@ -35,7 +35,7 @@ class ServiceRequestRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('r')
             ->addSelect('c')
             ->join('r.contactForm', 'c')
-            ->orderBy('r.createdAt', 'DESC');
+            ->orderBy('r.createdAt', \SortDirection::Descending);
 
         $statuses = match ($filter) {
             StatusFilter::All => null,

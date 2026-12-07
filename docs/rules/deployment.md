@@ -109,3 +109,5 @@ Der Schlüssel ist dabei kurz im Arbeitsspeicher des Servers. Nach einem Einbruc
 ## 6. Logs
 
 `sh docker/prod/compose.sh logs -f web`, ebenso `php` und `cron`. Je Dienst höchstens 3 × 10 MB. Das Zugriffs-Log enthält gekürzte IP-Adressen und keine Suchparameter.
+
+Es gibt keinen eigenen Log-Ordner im Projekt: Alle Dienste schreiben auf die Standardausgabe, Docker speichert das als JSON-Datei unter `/var/lib/docker/containers/<id>/<id>-json.log` (Pfad je Dienst: `docker inspect -f '{{.LogPath}}' anvil-prod-php-1`). Die Dateien nicht von Hand ändern oder löschen; sie werden von Docker rotiert und beim Neuerstellen eines Containers entfernt.

@@ -36,7 +36,7 @@ class ServiceOrderRepository extends ServiceEntityRepository
             ->addSelect('r', 'c')
             ->join('o.serviceRequest', 'r')
             ->join('r.contactForm', 'c')
-            ->orderBy('o.createdAt', 'DESC');
+            ->orderBy('o.createdAt', \SortDirection::Descending);
 
         $statuses = match ($filter) {
             StatusFilter::All => null,

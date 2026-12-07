@@ -48,7 +48,7 @@ class ContactFormRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('c')
             ->addSelect('r')
             ->leftJoin('c.serviceRequest', 'r')
-            ->orderBy('c.createdAt', 'DESC');
+            ->orderBy('c.createdAt', \SortDirection::Descending);
 
         if (self::FILTER_WITHOUT_CONTEXT === $filter) {
             $qb->andWhere('r.id IS NULL');
