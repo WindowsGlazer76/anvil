@@ -98,8 +98,9 @@ Einzeln: `composer cs` (PHP-CS-Fixer), `composer stan` (PHPStan, Stufe max), `co
 
 ## Dokumentation
 
-- [Architekturentscheidungen (ADR)](docs/decisions/ADR_0.0.1.md)
-- [Fachliche Entscheidungen (Changes)](docs/decisions/Changes_0.0.1.md)
+- [Architekturentscheidungen (ADR)](docs/decisions/ADR_0.0.2.md), in Arbeit für 0.0.2
+- [Fachliche Entscheidungen (Changes)](docs/decisions/Changes_0.0.2.md), in Arbeit für 0.0.2
+- Frühere Releases: [0.0.1](https://github.com/WindowsGlazer76/anvil/releases/tag/v0.0.1) ([ADR](docs/decisions/ADR_0.0.1.md), [Changes](docs/decisions/Changes_0.0.1.md))
 - [Runbook](docs/rules/runbook.md)
 - [Befehle für die lokale Umgebung](docs/rules/commands.md)
 - [Betrieb auf einem Server](docs/rules/deployment.md)

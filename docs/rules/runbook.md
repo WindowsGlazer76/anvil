@@ -2,7 +2,7 @@
 
 Dieses Runbook sammelt verbindliche Regeln und Verhaltensweisen für die Entwicklung von Anvil. Die Befehle für die lokale Umgebung stehen in `commands.md`, der Betrieb auf einem Server in `deployment.md`. Es wird im Laufe der Zeit erweitert. Code, Bezeichner und Dateinamen sind englisch, Fließtext ist deutsch.
 
-Stand: 2026-11-30
+Stand: 2026-12-13
 
 ---
 
@@ -23,6 +23,8 @@ Für jeden Release werden zwei Dokumentationsdateien geführt:
 
 **Namensgebung:** `<version>` ist die semantische Version des Release im Format `MAJOR.MINOR.PATCH`, z. B. `ADR_0.0.1.md` und `Changes_0.0.1.md`. Pro Release je eine Datei; ältere Dateien bleiben unverändert erhalten und werden nie überschrieben, damit die Historie nachvollziehbar bleibt.
 
+**Releases auf GitHub:** Zum Release bekommt der Stand einen Tag `v<version>` und einen GitHub-Release; vor Version 1.0 als Pre-Release. Danach werden sofort die Dateien der nächsten Version angelegt: eine Kopie des eingefrorenen Stands mit neuem Kopf und einem Abschnitt „Änderungen in <version>“ am Ende. Die alten Dateien werden nicht mehr geändert. Vor 1.0 gilt: PATCH für Korrekturen und Kleinigkeiten, MINOR für neue Funktionen.
+
 **Abgrenzung im Zweifel:** Geht es darum, *wie* etwas technisch umgesetzt oder strukturiert ist, gehört es in die ADR. Geht es darum, *was* fachlich gilt (Regeln, Werte, Abläufe), gehört es in die Changes. Betrifft eine Änderung beides, wird sie in beiden Dateien notiert und gegenseitig referenziert.
 
 ---
@@ -37,7 +39,7 @@ Für jeden Release werden zwei Dokumentationsdateien geführt:
 ## 3. Geheimnisse und Zugangsdaten
 
 - Zugangsdaten, Schlüssel und Passwörter kommen niemals ins Repository. Sie stehen in `.env.local`, die von Anfang an in `.gitignore` steht.
-- Das gilt besonders, weil das Repository öffentlich ist (Portfolio).
+- Das gilt besonders, weil das Repository als Portfolio öffentlich werden kann. Derzeit ist es privat.
 
 ---
 

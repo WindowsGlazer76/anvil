@@ -1,8 +1,8 @@
 # Anvil – Betrieb auf einem Server
 
-Anleitung für Einrichtung, Updates und Zurückrollen (technisch: `ADR_<version>.md`, ADR-019). Alle Befehle laufen auf dem Server im Projektordner. Auf einem echten Server wurde sie noch nicht ausgeführt, nur lokal mit selbstsigniertem Zertifikat.
+Anleitung für Einrichtung, Updates und Zurückrollen (technisch: `ADR_<version>.md`, ADR-019). Alle Befehle laufen auf dem Server im Projektordner. Erprobt seit 2026-12-05 auf einem VPS mit Debian 13 (Projektordner `/opt/anvil`); der Cloud-Speicher für Backups ist dort noch nicht eingerichtet.
 
-Stand: 2026-11-30
+Stand: 2026-12-13
 
 ---
 
